@@ -39,7 +39,7 @@ type CallRecordingsCreateRequest struct {
 	ParticipantEmails *string `json:"participant_emails,omitempty" url:"-"`
 	// The email of the Pylon user who owns the recording. Counted as a participant, so it does not need to be repeated in participant_emails.
 	PrimaryUserEmail *string `json:"primary_user_email,omitempty" url:"-"`
-	// Your unique ID for this recording. Pylon deduplicates on recording_id and app_type: a request that reuses a recording_id returns the existing recording unchanged. Send a unique value for every call; if you omit it, every request after the first returns the same recording.
+	// Your unique ID for this recording. Pylon deduplicates on recording_id and app_type: a request that reuses a recording_id returns the existing recording unchanged. Send a unique value for every call; if you omit it, every request after the first returns the same recording. Maximum 191 characters.
 	RecordingID *string `json:"recording_id,omitempty" url:"-"`
 	// A link to the recording in your call recorder. Maximum 255 characters.
 	RecordingURL *string `json:"recording_url,omitempty" url:"-"`
