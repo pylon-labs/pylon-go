@@ -1430,7 +1430,7 @@ client.CallRecordings.Create(
 <dl>
 <dd>
 
-**recordingID:** `*string` — Your unique ID for this recording. Pylon deduplicates on recording_id and app_type: a request that reuses a recording_id returns the existing recording unchanged. Send a unique value for every call; if you omit it, every request after the first returns the same recording.
+**recordingID:** `*string` — Your unique ID for this recording. Pylon deduplicates on recording_id and app_type: a request that reuses a recording_id returns the existing recording unchanged. Send a unique value for every call; if you omit it, every request after the first returns the same recording. Maximum 191 characters.
     
 </dd>
 </dl>
