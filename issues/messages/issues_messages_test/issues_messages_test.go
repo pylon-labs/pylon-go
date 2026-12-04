@@ -103,6 +103,33 @@ func TestIssuesMessagesListWithWireMock(
 	VerifyRequestCount(t, "TestIssuesMessagesListWithWireMock", "GET", "/issues/id/messages", nil, 1)
 }
 
+func TestIssuesMessagesGetWithWireMock(
+	t *testing.T,
+) {
+	WireMockBaseURL := os.Getenv("WIREMOCK_URL")
+	if WireMockBaseURL == "" {
+		WireMockBaseURL = "http://localhost:8080"
+	}
+	client := client.NewClient(
+		option.WithBaseURL(WireMockBaseURL),
+		option.WithToken("test-token"),
+	)
+	request := &issues.IssuesMessagesGetRequest{
+		IssueID:   "id",
+		MessageID: "message_id",
+	}
+	_, invocationErr := client.Issues.Messages.Get(
+		context.TODO(),
+		request,
+		option.WithHTTPHeader(
+			http.Header{"X-Test-Id": []string{"TestIssuesMessagesGetWithWireMock"}},
+		),
+	)
+
+	require.NoError(t, invocationErr, "Client method call should succeed")
+	VerifyRequestCount(t, "TestIssuesMessagesGetWithWireMock", "GET", "/issues/id/messages/message_id", nil, 1)
+}
+
 func TestIssuesMessagesDeleteWithWireMock(
 	t *testing.T,
 ) {
