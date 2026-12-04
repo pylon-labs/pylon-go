@@ -447,6 +447,7 @@ Field | Allowed operators |
 `state` | `equals`, `in`, `not_in`, `does_not_contain` |
 `tags` | `equals`, `contains`, `does_not_contain`, `in`, `not_in` |
 `type` | `equals`, `in`, `not_in`, `does_not_contain` |
+`updated_at` | `time_is_after`, `time_is_before`, `time_range`, `time_is_in_last`, `time_is_not_in_last` |
 
 ### Filter syntax and operators
 
@@ -462,6 +463,7 @@ Field | Values and behavior |
 `name` | `contains` is an alias for `string_contains`. |
 `account_id` | `id` is also accepted as a field name. |
 `tags` | A tag name or ID. |
+`updated_at` | The account record's stored update timestamp. |
 
 ### Custom fields
 
@@ -2065,14 +2067,17 @@ Field | Allowed operators |
 `email` | `equals`, `in`, `not_in`, `string_contains`, `string_does_not_contain` |
 `name` | `equals`, `in`, `not_in`, `string_contains`, `string_does_not_contain` |
 `account_id` | `equals`, `in`, `not_in` |
+`updated_at` | `time_is_after`, `time_is_before`, `time_range`, `time_is_in_last`, `time_is_not_in_last` |
 
 ### Filter syntax and operators
 
 See [Search filters](https://docs.usepylon.com/pylon-docs/developer/api/conventions#search-filters) for filter structure and operator definitions. The table above lists the operators supported by each field.
 
+Use `updated_at` to filter on the contact record's stored update timestamp. Timestamp values use RFC 3339 format, such as `2026-10-01T00:00:00Z`.
+
 ### Custom fields
 
-Set `field` to the custom field's slug.
+Set `field` to the custom field's slug. A custom field with the slug `updated_at` takes precedence over the built-in field.
 
 **Rate limit:** 120 requests per minute
 </dd>
@@ -2675,7 +2680,7 @@ client.CustomFields.Create(
 <dl>
 <dd>
 
-**selectOptions:** `[]*pylon.CustomFieldDefinitionSelectOption` — The list options of the select custom field. This is only present for select and multiselect custom fields.
+**selectOptions:** `[]*pylon.CustomFieldDefinitionSelectOption` — The list of options for the select or multiselect custom field. Option slugs may contain only letters, numbers, and underscores.
     
 </dd>
 </dl>
@@ -2683,7 +2688,7 @@ client.CustomFields.Create(
 <dl>
 <dd>
 
-**slug:** `*string` — The slug of the custom field.
+**slug:** `*string` — The slug of the custom field. May contain only lowercase letters, numbers, and underscores. Derived from the label when omitted.
     
 </dd>
 </dl>
@@ -2823,7 +2828,7 @@ client.CustomFields.Update(
 <dl>
 <dd>
 
-**addSelectOptions:** `[]*pylon.CustomFieldDefinitionSelectOption` — Options to add without replacing existing options or changing existing labels and AI criteria. Cannot be combined with select_options.
+**addSelectOptions:** `[]*pylon.CustomFieldDefinitionSelectOption` — Options to add without replacing existing options or changing existing labels and AI criteria. New slugs may contain only letters, numbers, and underscores. Cannot be combined with select_options.
     
 </dd>
 </dl>
@@ -2895,7 +2900,7 @@ client.CustomFields.Update(
 <dl>
 <dd>
 
-**selectOptions:** `[]*pylon.CustomFieldDefinitionSelectOption` — The complete list of options for a select or multiselect custom field. Options missing from the list are deleted and their stored values are cleared asynchronously. Prefer the dedicated select option endpoints, which can rename an option without losing stored values.
+**selectOptions:** `[]*pylon.CustomFieldDefinitionSelectOption` — The complete list of options for a select or multiselect custom field. New slugs may contain only letters, numbers, and underscores. Options missing from the list are deleted and their stored values are cleared asynchronously. Prefer the dedicated select option endpoints, which can rename an option without losing stored values.
     
 </dd>
 </dl>
@@ -10389,10 +10394,13 @@ Filterable fields and their allowed operators:
 Field | Allowed operators |
 --- | --- |
 `email` | `equals`, `in`, `not_in` |
+`updated_at` | `time_is_after`, `time_is_before`, `time_range`, `time_is_in_last`, `time_is_not_in_last` |
 
 ### Filter syntax and operators
 
 See [Search filters](https://docs.usepylon.com/pylon-docs/developer/api/conventions#search-filters) for filter structure and operator definitions. The table above lists the operators supported by each field.
+
+Use `updated_at` to filter on the user record's stored update timestamp. Timestamp values use RFC 3339 format, such as `2026-10-01T00:00:00Z`.
 
 **Rate limit:** 120 requests per minute
 </dd>
@@ -11670,7 +11678,7 @@ client.CustomFields.SelectOptions.Create(
 <dl>
 <dd>
 
-**slug:** `string` — The API slug stored as the option value.
+**slug:** `string` — The API slug stored as the option value. May contain only letters, numbers, and underscores.
     
 </dd>
 </dl>
@@ -11836,7 +11844,7 @@ client.CustomFields.SelectOptions.Update(
 <dl>
 <dd>
 
-**slug:** `*string` — A replacement API slug. Existing object values and persisted filters are migrated to this slug.
+**slug:** `*string` — A replacement API slug. New slugs may contain only letters, numbers, and underscores. Existing object values and persisted filters are migrated to this slug.
     
 </dd>
 </dl>
@@ -12221,7 +12229,78 @@ client.Issues.Messages.List(
 <dl>
 <dd>
 
-**publicOnly:** `*bool` — Return only customer-visible messages, excluding internal notes and hidden messages. Clears BCC recipients, email-open tracking, Slack metadata, internal thread IDs, and the author's internal user email. Defaults to false. This does not enforce a portal visitor's ticket access or portal identity settings; callers must authorize their customers separately.
+**publicOnly:** `*bool` — Return only customer-visible messages, excluding internal notes and hidden messages. Clears BCC recipients, email-open tracking, Slack, Microsoft Teams, and Google Chat metadata, internal thread IDs, and the author's internal user email. Defaults to false. This does not enforce a portal visitor's ticket access or portal identity settings; callers must authorize their customers separately.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.Issues.Messages.Get(IssueID, MessageID) -> *pylon.GetIssueMessageResponseBody</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Returns a single message. When has_full_body is true, full_message_html contains the full original email, including quoted history and any answers typed inline inside it that message_html omits.
+
+**Rate limit:** 120 requests per minute
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &issues.IssuesMessagesGetRequest{
+    IssueID: "id",
+    MessageID: "message_id",
+}
+client.Issues.Messages.Get(
+    context.TODO(),
+    request,
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**issueID:** `string` — The ID of the issue that the message belongs to.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**messageID:** `string` — The top-level Pylon message ID, from the `id` field returned by GET /issues/{id}/messages.
     
 </dd>
 </dl>
@@ -12781,6 +12860,171 @@ client.Issues.VoiceCalls.List(
 <dd>
 
 **issueID:** `string` — The ID of the issue to fetch voice calls for.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+## Issues Messages Reactions
+<details><summary><code>client.Issues.Messages.Reactions.Create(IssueID, MessageID, request) -> *pylon.MessageReactionResponseBody</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Adds an emoji reaction to a message as the API token's user. Works on internal notes and internal thread messages, and on messages from Slack, Discord, Telegram, Google Chat, and Microsoft Teams channels, where the reaction is also added in that channel.
+Adding a reaction the user has already added does nothing.
+Reactions on channel messages appear in the response's reactions once the channel confirms them, which can take a few seconds.
+Reacting to an internal note requires permission to send internal notes; reacting to any other message requires issue write access.
+
+**Rate limit:** 120 requests per minute
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &messages.IssuesMessagesReactionsCreateRequest{
+    IssueID: "id",
+    MessageID: "message_id",
+    Name: "eyes",
+}
+client.Issues.Messages.Reactions.Create(
+    context.TODO(),
+    request,
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**issueID:** `string` — The ID or number of the issue that the message belongs to.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**messageID:** `string` — The ID of the message to react to.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**name:** `string` — The emoji name without colons, as Slack names it, such as "eyes" or "white_check_mark". Slack workspace custom emoji names are accepted too.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.Issues.Messages.Reactions.Delete(IssueID, MessageID, Name) -> *pylon.MessageReactionResponseBody</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Removes the API token's user's emoji reaction from a message, and from its channel for channel messages. Removing a reaction the user hasn't added does nothing.
+Removing a reaction needs the same permissions as adding it.
+
+**Rate limit:** 120 requests per minute
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &messages.IssuesMessagesReactionsDeleteRequest{
+    IssueID: "id",
+    MessageID: "message_id",
+    Name: "name",
+}
+client.Issues.Messages.Reactions.Delete(
+    context.TODO(),
+    request,
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**issueID:** `string` — The ID or number of the issue that the message belongs to.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**messageID:** `string` — The ID of the message to remove the reaction from.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**name:** `string` — The emoji name without colons, such as "eyes".
     
 </dd>
 </dl>
