@@ -1059,6 +1059,14 @@ func TestSettersTicketForm(t *testing.T) {
 		assert.NotNil(t, obj.explicitFields)
 	})
 
+	t.Run("SetPortalDomainID", func(t *testing.T) {
+		obj := &TicketForm{}
+		var fernTestValuePortalDomainID *string
+		obj.SetPortalDomainID(fernTestValuePortalDomainID)
+		assert.Equal(t, fernTestValuePortalDomainID, obj.PortalDomainID)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
 	t.Run("SetSlug", func(t *testing.T) {
 		obj := &TicketForm{}
 		var fernTestValueSlug string
@@ -1224,6 +1232,39 @@ func TestGettersTicketForm(t *testing.T) {
 			}
 		}()
 		_ = obj.GetName() // Should return zero value
+	})
+
+	t.Run("GetPortalDomainID", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &TicketForm{}
+		var expected *string
+		obj.PortalDomainID = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetPortalDomainID(), "getter should return the property value")
+	})
+
+	t.Run("GetPortalDomainID_NilValue", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &TicketForm{}
+		obj.PortalDomainID = nil
+
+		// Act & Assert
+		assert.Nil(t, obj.GetPortalDomainID(), "getter should return nil when property is nil")
+	})
+
+	t.Run("GetPortalDomainID_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *TicketForm
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetPortalDomainID() // Should return zero value
 	})
 
 	t.Run("GetSlug", func(t *testing.T) {
@@ -1438,6 +1479,37 @@ func TestSettersMarkExplicitTicketForm(t *testing.T) {
 
 		// Act
 		obj.SetName(fernTestValueName)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetPortalDomainID_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &TicketForm{}
+		var fernTestValuePortalDomainID *string
+
+		// Act
+		obj.SetPortalDomainID(fernTestValuePortalDomainID)
 
 		// Assert - object with explicitly set field can be marshaled/unmarshaled
 		bytes, err := json.Marshal(obj)

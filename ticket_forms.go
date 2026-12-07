@@ -590,8 +590,9 @@ var (
 	ticketFormFieldID              = big.NewInt(1 << 3)
 	ticketFormFieldIsPublic        = big.NewInt(1 << 4)
 	ticketFormFieldName            = big.NewInt(1 << 5)
-	ticketFormFieldSlug            = big.NewInt(1 << 6)
-	ticketFormFieldURL             = big.NewInt(1 << 7)
+	ticketFormFieldPortalDomainID  = big.NewInt(1 << 6)
+	ticketFormFieldSlug            = big.NewInt(1 << 7)
+	ticketFormFieldURL             = big.NewInt(1 << 8)
 )
 
 // ticketFormNullableFields maps the wire names of TicketForm's nullable fields (required or optional) to their field bits.
@@ -612,6 +613,8 @@ type TicketForm struct {
 	IsPublic bool `json:"is_public" url:"is_public"`
 	// The name of the ticket form.
 	Name string `json:"name" url:"name"`
+	// The preferred portal domain ID, if configured.
+	PortalDomainID *string `json:"portal_domain_id,omitempty" url:"portal_domain_id,omitempty"`
 	// The slug of the ticket form.
 	Slug string `json:"slug" url:"slug"`
 	// The URL of the ticket form.
@@ -664,6 +667,13 @@ func (t *TicketForm) GetName() string {
 		return ""
 	}
 	return t.Name
+}
+
+func (t *TicketForm) GetPortalDomainID() *string {
+	if t == nil {
+		return nil
+	}
+	return t.PortalDomainID
 }
 
 func (t *TicketForm) GetSlug() string {
@@ -736,6 +746,13 @@ func (t *TicketForm) SetIsPublic(isPublic bool) {
 func (t *TicketForm) SetName(name string) {
 	t.Name = name
 	t.require(ticketFormFieldName)
+}
+
+// SetPortalDomainID sets the PortalDomainID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *TicketForm) SetPortalDomainID(portalDomainID *string) {
+	t.PortalDomainID = portalDomainID
+	t.require(ticketFormFieldPortalDomainID)
 }
 
 // SetSlug sets the Slug field and marks it as non-optional;

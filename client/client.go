@@ -8,6 +8,7 @@ import (
 	articlefeedback "github.com/pylon-labs/pylon-go/articlefeedback"
 	attachments "github.com/pylon-labs/pylon-go/attachments"
 	auditlogs "github.com/pylon-labs/pylon-go/auditlogs"
+	broadcasts "github.com/pylon-labs/pylon-go/broadcasts"
 	callrecordings "github.com/pylon-labs/pylon-go/callrecordings"
 	contacts "github.com/pylon-labs/pylon-go/contacts"
 	core "github.com/pylon-labs/pylon-go/core"
@@ -44,6 +45,7 @@ type Client struct {
 	ArticleFeedback   *articlefeedback.Client
 	Attachments       *attachments.Client
 	AuditLogs         *auditlogs.Client
+	Broadcasts        *broadcasts.Client
 	CallRecordings    *callrecordings.Client
 	Contacts          *contacts.Client
 	CustomFields      *customfieldsclient.Client
@@ -83,6 +85,7 @@ func NewClient(opts ...option.RequestOption) *Client {
 		ArticleFeedback:   articlefeedback.NewClient(options),
 		Attachments:       attachments.NewClient(options),
 		AuditLogs:         auditlogs.NewClient(options),
+		Broadcasts:        broadcasts.NewClient(options),
 		CallRecordings:    callrecordings.NewClient(options),
 		Contacts:          contacts.NewClient(options),
 		CustomFields:      customfieldsclient.NewClient(options),

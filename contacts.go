@@ -7,6 +7,7 @@ import (
 	fmt "fmt"
 	internal "github.com/pylon-labs/pylon-go/internal"
 	big "math/big"
+	time "time"
 )
 
 var (
@@ -433,6 +434,7 @@ var (
 	contactFieldPortalRole         = big.NewInt(1 << 10)
 	contactFieldPortalRoleID       = big.NewInt(1 << 11)
 	contactFieldPrimaryPhoneNumber = big.NewInt(1 << 12)
+	contactFieldUpdatedAt          = big.NewInt(1 << 13)
 )
 
 // contactNullableFields maps the wire names of Contact's nullable fields (required or optional) to their field bits.
@@ -473,6 +475,8 @@ type Contact struct {
 	PortalRoleID *string `json:"portal_role_id,omitempty" url:"portal_role_id,omitempty"`
 	// The primary phone number of the contact, if it exists.
 	PrimaryPhoneNumber *string `json:"primary_phone_number,omitempty" url:"primary_phone_number,omitempty"`
+	// The time the contact was last updated. Omitted for Patchwork requests.
+	UpdatedAt *time.Time `json:"updated_at,omitempty" url:"updated_at,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -570,6 +574,13 @@ func (c *Contact) GetPrimaryPhoneNumber() *string {
 		return nil
 	}
 	return c.PrimaryPhoneNumber
+}
+
+func (c *Contact) GetUpdatedAt() *time.Time {
+	if c == nil {
+		return nil
+	}
+	return c.UpdatedAt
 }
 
 func (c *Contact) GetExtraProperties() map[string]interface{} {
@@ -679,13 +690,26 @@ func (c *Contact) SetPrimaryPhoneNumber(primaryPhoneNumber *string) {
 	c.require(contactFieldPrimaryPhoneNumber)
 }
 
+// SetUpdatedAt sets the UpdatedAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *Contact) SetUpdatedAt(updatedAt *time.Time) {
+	c.UpdatedAt = updatedAt
+	c.require(contactFieldUpdatedAt)
+}
+
 func (c *Contact) UnmarshalJSON(data []byte) error {
-	type unmarshaler Contact
-	var value unmarshaler
-	if err := json.Unmarshal(data, &value); err != nil {
+	type embed Contact
+	var unmarshaler = struct {
+		embed
+		UpdatedAt *internal.DateTime `json:"updated_at,omitempty"`
+	}{
+		embed: embed(*c),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
 		return err
 	}
-	*c = Contact(value)
+	*c = Contact(unmarshaler.embed)
+	c.UpdatedAt = unmarshaler.UpdatedAt.TimePtr()
 	extraProperties, err := internal.ExtractExtraProperties(data, *c)
 	if err != nil {
 		return err
@@ -706,8 +730,10 @@ func (c *Contact) MarshalJSON() ([]byte, error) {
 	type embed Contact
 	var marshaler = struct {
 		embed
+		UpdatedAt *internal.DateTime `json:"updated_at,omitempty"`
 	}{
-		embed: embed(*c),
+		embed:     embed(*c),
+		UpdatedAt: internal.NewOptionalDateTime(c.UpdatedAt),
 	}
 	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
 	return json.Marshal(explicitMarshaler)

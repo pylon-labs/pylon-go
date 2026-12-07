@@ -22,7 +22,7 @@ type CustomFieldsSelectOptionsCreateRequest struct {
 	AiDescription *string `json:"ai_description,omitempty" url:"-"`
 	// The display label of the option.
 	Label string `json:"label" url:"-"`
-	// The API slug stored as the option value.
+	// The API slug stored as the option value. May contain only letters, numbers, and underscores.
 	Slug string `json:"slug" url:"-"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
@@ -142,7 +142,7 @@ type CustomFieldsSelectOptionsUpdateRequest struct {
 	AiDescription *string `json:"ai_description,omitempty" url:"-"`
 	// A replacement display label.
 	Label *string `json:"label,omitempty" url:"-"`
-	// A replacement API slug. Existing object values and persisted filters are migrated to this slug.
+	// A replacement API slug. New slugs may contain only letters, numbers, and underscores. Existing object values and persisted filters are migrated to this slug.
 	Slug *string `json:"slug,omitempty" url:"-"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
