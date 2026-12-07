@@ -47,6 +47,44 @@ func (i *IssuesMessagesDeleteRequest) SetMessageID(messageID string) {
 }
 
 var (
+	issuesMessagesGetRequestFieldIssueID   = big.NewInt(1 << 0)
+	issuesMessagesGetRequestFieldMessageID = big.NewInt(1 << 1)
+)
+
+type IssuesMessagesGetRequest struct {
+	// The ID of the issue that the message belongs to.
+	IssueID string `json:"-" url:"-"`
+	// The top-level Pylon message ID, from the `id` field returned by GET /issues/{id}/messages.
+	MessageID string `json:"-" url:"-"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (i *IssuesMessagesGetRequest) require(field *big.Int) {
+	next := new(big.Int)
+	if i.explicitFields != nil {
+		next.Set(i.explicitFields)
+	}
+	next.Or(next, field)
+	i.explicitFields = next
+}
+
+// SetIssueID sets the IssueID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *IssuesMessagesGetRequest) SetIssueID(issueID string) {
+	i.IssueID = issueID
+	i.require(issuesMessagesGetRequestFieldIssueID)
+}
+
+// SetMessageID sets the MessageID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *IssuesMessagesGetRequest) SetMessageID(messageID string) {
+	i.MessageID = messageID
+	i.require(issuesMessagesGetRequestFieldMessageID)
+}
+
+var (
 	issuesMessagesListRequestFieldIssueID    = big.NewInt(1 << 0)
 	issuesMessagesListRequestFieldCursor     = big.NewInt(1 << 1)
 	issuesMessagesListRequestFieldLimit      = big.NewInt(1 << 2)
@@ -60,7 +98,7 @@ type IssuesMessagesListRequest struct {
 	Cursor *string `json:"-" url:"cursor,omitempty"`
 	// The number of messages to fetch. Must be greater than 0 and at most 1000. If omitted, all messages are returned for backward compatibility.
 	Limit *int64 `json:"-" url:"limit,omitempty"`
-	// Return only customer-visible messages, excluding internal notes and hidden messages. Clears BCC recipients, email-open tracking, Slack metadata, internal thread IDs, and the author's internal user email. Defaults to false. This does not enforce a portal visitor's ticket access or portal identity settings; callers must authorize their customers separately.
+	// Return only customer-visible messages, excluding internal notes and hidden messages. Clears BCC recipients, email-open tracking, Slack, Microsoft Teams, and Google Chat metadata, internal thread IDs, and the author's internal user email. Defaults to false. This does not enforce a portal visitor's ticket access or portal identity settings; callers must authorize their customers separately.
 	PublicOnly *bool `json:"-" url:"public_only,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted

@@ -8244,6 +8244,109 @@ func (g *GetIssueFollowersResponseBody) String() string {
 }
 
 var (
+	getIssueMessageResponseBodyFieldData      = big.NewInt(1 << 0)
+	getIssueMessageResponseBodyFieldRequestID = big.NewInt(1 << 1)
+)
+
+type GetIssueMessageResponseBody struct {
+	Data *MessageWithFullBody `json:"data" url:"data"`
+	// The request ID for tracking.
+	RequestID string `json:"request_id" url:"request_id"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (g *GetIssueMessageResponseBody) GetData() *MessageWithFullBody {
+	if g == nil {
+		return nil
+	}
+	return g.Data
+}
+
+func (g *GetIssueMessageResponseBody) GetRequestID() string {
+	if g == nil {
+		return ""
+	}
+	return g.RequestID
+}
+
+func (g *GetIssueMessageResponseBody) GetExtraProperties() map[string]interface{} {
+	if g == nil {
+		return nil
+	}
+	return g.extraProperties
+}
+
+func (g *GetIssueMessageResponseBody) require(field *big.Int) {
+	next := new(big.Int)
+	if g.explicitFields != nil {
+		next.Set(g.explicitFields)
+	}
+	next.Or(next, field)
+	g.explicitFields = next
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetIssueMessageResponseBody) SetData(data *MessageWithFullBody) {
+	g.Data = data
+	g.require(getIssueMessageResponseBodyFieldData)
+}
+
+// SetRequestID sets the RequestID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetIssueMessageResponseBody) SetRequestID(requestID string) {
+	g.RequestID = requestID
+	g.require(getIssueMessageResponseBodyFieldRequestID)
+}
+
+func (g *GetIssueMessageResponseBody) UnmarshalJSON(data []byte) error {
+	type unmarshaler GetIssueMessageResponseBody
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*g = GetIssueMessageResponseBody(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *g)
+	if err != nil {
+		return err
+	}
+	g.extraProperties = extraProperties
+	g.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (g *GetIssueMessageResponseBody) MarshalJSON() ([]byte, error) {
+	type embed GetIssueMessageResponseBody
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*g),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, g.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (g *GetIssueMessageResponseBody) String() string {
+	if g == nil {
+		return "<nil>"
+	}
+	if len(g.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(g.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(g); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", g)
+}
+
+var (
 	getIssueMessagesResponseBodyFieldData       = big.NewInt(1 << 0)
 	getIssueMessagesResponseBodyFieldPagination = big.NewInt(1 << 1)
 	getIssueMessagesResponseBodyFieldRequestID  = big.NewInt(1 << 2)
@@ -9125,6 +9228,127 @@ func (g *GetTaskCommentsResponseBody) MarshalJSON() ([]byte, error) {
 }
 
 func (g *GetTaskCommentsResponseBody) String() string {
+	if g == nil {
+		return "<nil>"
+	}
+	if len(g.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(g.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(g); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", g)
+}
+
+var (
+	googleChatInfoFieldMessageID = big.NewInt(1 << 0)
+	googleChatInfoFieldSpaceID   = big.NewInt(1 << 1)
+	googleChatInfoFieldThreadID  = big.NewInt(1 << 2)
+)
+
+type GoogleChatInfo struct {
+	// The Google Chat resource name of the message, such as spaces/AAAA/messages/BBBB.
+	MessageID string `json:"message_id" url:"message_id"`
+	// The Google Chat resource name of the space the message was posted in, such as spaces/AAAA.
+	SpaceID string `json:"space_id" url:"space_id"`
+	// The Google Chat resource name of the message's thread, such as spaces/AAAA/threads/CCCC. Omitted when the message has no thread.
+	ThreadID *string `json:"thread_id,omitempty" url:"thread_id,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (g *GoogleChatInfo) GetMessageID() string {
+	if g == nil {
+		return ""
+	}
+	return g.MessageID
+}
+
+func (g *GoogleChatInfo) GetSpaceID() string {
+	if g == nil {
+		return ""
+	}
+	return g.SpaceID
+}
+
+func (g *GoogleChatInfo) GetThreadID() *string {
+	if g == nil {
+		return nil
+	}
+	return g.ThreadID
+}
+
+func (g *GoogleChatInfo) GetExtraProperties() map[string]interface{} {
+	if g == nil {
+		return nil
+	}
+	return g.extraProperties
+}
+
+func (g *GoogleChatInfo) require(field *big.Int) {
+	next := new(big.Int)
+	if g.explicitFields != nil {
+		next.Set(g.explicitFields)
+	}
+	next.Or(next, field)
+	g.explicitFields = next
+}
+
+// SetMessageID sets the MessageID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GoogleChatInfo) SetMessageID(messageID string) {
+	g.MessageID = messageID
+	g.require(googleChatInfoFieldMessageID)
+}
+
+// SetSpaceID sets the SpaceID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GoogleChatInfo) SetSpaceID(spaceID string) {
+	g.SpaceID = spaceID
+	g.require(googleChatInfoFieldSpaceID)
+}
+
+// SetThreadID sets the ThreadID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GoogleChatInfo) SetThreadID(threadID *string) {
+	g.ThreadID = threadID
+	g.require(googleChatInfoFieldThreadID)
+}
+
+func (g *GoogleChatInfo) UnmarshalJSON(data []byte) error {
+	type unmarshaler GoogleChatInfo
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*g = GoogleChatInfo(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *g)
+	if err != nil {
+		return err
+	}
+	g.extraProperties = extraProperties
+	g.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (g *GoogleChatInfo) MarshalJSON() ([]byte, error) {
+	type embed GoogleChatInfo
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*g),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, g.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (g *GoogleChatInfo) String() string {
 	if g == nil {
 		return "<nil>"
 	}
@@ -11640,35 +11864,37 @@ var (
 	issueFieldFirstResponseSeconds              = big.NewInt(1 << 25)
 	issueFieldFirstResponseTime                 = big.NewInt(1 << 26)
 	issueFieldFollowUp                          = big.NewInt(1 << 27)
-	issueFieldID                                = big.NewInt(1 << 28)
-	issueFieldIsIssueGroup                      = big.NewInt(1 << 29)
-	issueFieldLatestMessageTime                 = big.NewInt(1 << 30)
-	issueFieldLink                              = big.NewInt(1 << 31)
-	issueFieldNextReply                         = big.NewInt(1 << 32)
-	issueFieldNumber                            = big.NewInt(1 << 33)
-	issueFieldNumberOfTouches                   = big.NewInt(1 << 34)
-	issueFieldParentIssueGroup                  = big.NewInt(1 << 35)
-	issueFieldRequester                         = big.NewInt(1 << 36)
-	issueFieldResolutionAssigneeIDAtBreach      = big.NewInt(1 << 37)
-	issueFieldResolutionBreachTime              = big.NewInt(1 << 38)
-	issueFieldResolutionResolvingUserID         = big.NewInt(1 << 39)
-	issueFieldResolutionSeconds                 = big.NewInt(1 << 40)
-	issueFieldResolutionTime                    = big.NewInt(1 << 41)
-	issueFieldSlack                             = big.NewInt(1 << 42)
-	issueFieldSnoozedUntilTime                  = big.NewInt(1 << 43)
-	issueFieldSource                            = big.NewInt(1 << 44)
-	issueFieldState                             = big.NewInt(1 << 45)
-	issueFieldTags                              = big.NewInt(1 << 46)
-	issueFieldTeam                              = big.NewInt(1 << 47)
-	issueFieldTeamSlas                          = big.NewInt(1 << 48)
-	issueFieldTimeInStateSeconds                = big.NewInt(1 << 49)
-	issueFieldTimeInStatusSeconds               = big.NewInt(1 << 50)
-	issueFieldTitle                             = big.NewInt(1 << 51)
-	issueFieldType                              = big.NewInt(1 << 52)
-	issueFieldUpdatedAt                         = big.NewInt(1 << 53)
-	issueFieldWhatsappConversationType          = big.NewInt(1 << 54)
-	issueFieldWorkspaceEmail                    = big.NewInt(1 << 55)
-	issueFieldWorkspacePhoneNumber              = big.NewInt(1 << 56)
+	issueFieldGoogleChat                        = big.NewInt(1 << 28)
+	issueFieldID                                = big.NewInt(1 << 29)
+	issueFieldIsIssueGroup                      = big.NewInt(1 << 30)
+	issueFieldLatestMessageTime                 = big.NewInt(1 << 31)
+	issueFieldLink                              = big.NewInt(1 << 32)
+	issueFieldMicrosoftTeams                    = big.NewInt(1 << 33)
+	issueFieldNextReply                         = big.NewInt(1 << 34)
+	issueFieldNumber                            = big.NewInt(1 << 35)
+	issueFieldNumberOfTouches                   = big.NewInt(1 << 36)
+	issueFieldParentIssueGroup                  = big.NewInt(1 << 37)
+	issueFieldRequester                         = big.NewInt(1 << 38)
+	issueFieldResolutionAssigneeIDAtBreach      = big.NewInt(1 << 39)
+	issueFieldResolutionBreachTime              = big.NewInt(1 << 40)
+	issueFieldResolutionResolvingUserID         = big.NewInt(1 << 41)
+	issueFieldResolutionSeconds                 = big.NewInt(1 << 42)
+	issueFieldResolutionTime                    = big.NewInt(1 << 43)
+	issueFieldSlack                             = big.NewInt(1 << 44)
+	issueFieldSnoozedUntilTime                  = big.NewInt(1 << 45)
+	issueFieldSource                            = big.NewInt(1 << 46)
+	issueFieldState                             = big.NewInt(1 << 47)
+	issueFieldTags                              = big.NewInt(1 << 48)
+	issueFieldTeam                              = big.NewInt(1 << 49)
+	issueFieldTeamSlas                          = big.NewInt(1 << 50)
+	issueFieldTimeInStateSeconds                = big.NewInt(1 << 51)
+	issueFieldTimeInStatusSeconds               = big.NewInt(1 << 52)
+	issueFieldTitle                             = big.NewInt(1 << 53)
+	issueFieldType                              = big.NewInt(1 << 54)
+	issueFieldUpdatedAt                         = big.NewInt(1 << 55)
+	issueFieldWhatsappConversationType          = big.NewInt(1 << 56)
+	issueFieldWorkspaceEmail                    = big.NewInt(1 << 57)
+	issueFieldWorkspacePhoneNumber              = big.NewInt(1 << 58)
 )
 
 // issueNullableFields maps the wire names of Issue's nullable fields (required or optional) to their field bits.
@@ -11736,8 +11962,9 @@ type Issue struct {
 	// The time in seconds it took for the first response to the issue, if any.
 	FirstResponseSeconds *int64 `json:"first_response_seconds,omitempty" url:"first_response_seconds,omitempty"`
 	// The time of the first response to the issue, if any.
-	FirstResponseTime *time.Time `json:"first_response_time,omitempty" url:"first_response_time,omitempty"`
-	FollowUp          *SLATimes  `json:"follow_up,omitempty" url:"follow_up,omitempty"`
+	FirstResponseTime *time.Time      `json:"first_response_time,omitempty" url:"first_response_time,omitempty"`
+	FollowUp          *SLATimes       `json:"follow_up,omitempty" url:"follow_up,omitempty"`
+	GoogleChat        *GoogleChatInfo `json:"google_chat,omitempty" url:"google_chat,omitempty"`
 	// The ID of the issue.
 	ID string `json:"id" url:"id"`
 	// Whether this issue is an issue group.
@@ -11745,8 +11972,9 @@ type Issue struct {
 	// The time of the latest message in the issue, if any.
 	LatestMessageTime *time.Time `json:"latest_message_time,omitempty" url:"latest_message_time,omitempty"`
 	// The link to the issue in Pylon.
-	Link      string    `json:"link" url:"link"`
-	NextReply *SLATimes `json:"next_reply,omitempty" url:"next_reply,omitempty"`
+	Link           string              `json:"link" url:"link"`
+	MicrosoftTeams *MicrosoftTeamsInfo `json:"microsoft_teams,omitempty" url:"microsoft_teams,omitempty"`
+	NextReply      *SLATimes           `json:"next_reply,omitempty" url:"next_reply,omitempty"`
 	// The number of the issue.
 	Number int64 `json:"number" url:"number"`
 	// The number of times the issue has been touched.
@@ -12001,6 +12229,13 @@ func (i *Issue) GetFollowUp() *SLATimes {
 	return i.FollowUp
 }
 
+func (i *Issue) GetGoogleChat() *GoogleChatInfo {
+	if i == nil {
+		return nil
+	}
+	return i.GoogleChat
+}
+
 func (i *Issue) GetID() string {
 	if i == nil {
 		return ""
@@ -12027,6 +12262,13 @@ func (i *Issue) GetLink() string {
 		return ""
 	}
 	return i.Link
+}
+
+func (i *Issue) GetMicrosoftTeams() *MicrosoftTeamsInfo {
+	if i == nil {
+		return nil
+	}
+	return i.MicrosoftTeams
 }
 
 func (i *Issue) GetNextReply() *SLATimes {
@@ -12416,6 +12658,13 @@ func (i *Issue) SetFollowUp(followUp *SLATimes) {
 	i.require(issueFieldFollowUp)
 }
 
+// SetGoogleChat sets the GoogleChat field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *Issue) SetGoogleChat(googleChat *GoogleChatInfo) {
+	i.GoogleChat = googleChat
+	i.require(issueFieldGoogleChat)
+}
+
 // SetID sets the ID field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (i *Issue) SetID(id string) {
@@ -12442,6 +12691,13 @@ func (i *Issue) SetLatestMessageTime(latestMessageTime *time.Time) {
 func (i *Issue) SetLink(link string) {
 	i.Link = link
 	i.require(issueFieldLink)
+}
+
+// SetMicrosoftTeams sets the MicrosoftTeams field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *Issue) SetMicrosoftTeams(microsoftTeams *MicrosoftTeamsInfo) {
+	i.MicrosoftTeams = microsoftTeams
+	i.require(issueFieldMicrosoftTeams)
 }
 
 // SetNextReply sets the NextReply field and marks it as non-optional;
@@ -13399,18 +13655,21 @@ func (k *KnowledgeBaseThemeAsset) String() string {
 }
 
 var (
-	messageFieldAuthor           = big.NewInt(1 << 0)
-	messageFieldAuthorUnverified = big.NewInt(1 << 1)
-	messageFieldEmailInfo        = big.NewInt(1 << 2)
-	messageFieldFileURLs         = big.NewInt(1 << 3)
-	messageFieldID               = big.NewInt(1 << 4)
-	messageFieldIsPrivate        = big.NewInt(1 << 5)
-	messageFieldMessageHTML      = big.NewInt(1 << 6)
-	messageFieldReactions        = big.NewInt(1 << 7)
-	messageFieldSlackInfo        = big.NewInt(1 << 8)
-	messageFieldSource           = big.NewInt(1 << 9)
-	messageFieldThreadID         = big.NewInt(1 << 10)
-	messageFieldTimestamp        = big.NewInt(1 << 11)
+	messageFieldAuthor             = big.NewInt(1 << 0)
+	messageFieldAuthorUnverified   = big.NewInt(1 << 1)
+	messageFieldEmailInfo          = big.NewInt(1 << 2)
+	messageFieldFileURLs           = big.NewInt(1 << 3)
+	messageFieldGoogleChatInfo     = big.NewInt(1 << 4)
+	messageFieldHasFullBody        = big.NewInt(1 << 5)
+	messageFieldID                 = big.NewInt(1 << 6)
+	messageFieldIsPrivate          = big.NewInt(1 << 7)
+	messageFieldMessageHTML        = big.NewInt(1 << 8)
+	messageFieldMicrosoftTeamsInfo = big.NewInt(1 << 9)
+	messageFieldReactions          = big.NewInt(1 << 10)
+	messageFieldSlackInfo          = big.NewInt(1 << 11)
+	messageFieldSource             = big.NewInt(1 << 12)
+	messageFieldThreadID           = big.NewInt(1 << 13)
+	messageFieldTimestamp          = big.NewInt(1 << 14)
 )
 
 // messageNullableFields maps the wire names of Message's nullable fields (required or optional) to their field bits.
@@ -13425,13 +13684,17 @@ type Message struct {
 	AuthorUnverified bool              `json:"author_unverified" url:"author_unverified"`
 	EmailInfo        *EmailMessageInfo `json:"email_info,omitempty" url:"email_info,omitempty"`
 	// The URLs of the files in the message, if any. Signed download URLs. Fetch with a plain GET, no Authorization header.
-	FileURLs []string `json:"file_urls,omitempty" url:"file_urls,omitempty"`
+	FileURLs       []string        `json:"file_urls,omitempty" url:"file_urls,omitempty"`
+	GoogleChatInfo *GoogleChatInfo `json:"google_chat_info,omitempty" url:"google_chat_info,omitempty"`
+	// Whether the full original email has visible text that message_html omits, such as quoted history or answers typed inline inside it. Fetch the full email with GET /issues/{id}/messages/{message_id}. Always false for messages that are not emails. Some older emails read false here; the single-message endpoint checks them directly.
+	HasFullBody bool `json:"has_full_body" url:"has_full_body"`
 	// The top-level Pylon message ID. Use this value as message_id when replying or when targeting an internal note's thread.
 	ID string `json:"id" url:"id"`
 	// Whether the message is an internal note. If true, the message is not visible to the requester; if false, it is customer-visible.
 	IsPrivate bool `json:"is_private" url:"is_private"`
-	// The HTML body of the message.
-	MessageHTML string `json:"message_html" url:"message_html"`
+	// The HTML body of the message. For emails, this is the newest reply only; quoted history below it is removed.
+	MessageHTML        string              `json:"message_html" url:"message_html"`
+	MicrosoftTeamsInfo *MicrosoftTeamsInfo `json:"microsoft_teams_info,omitempty" url:"microsoft_teams_info,omitempty"`
 	// The emoji reactions currently on the message, grouped by emoji.
 	Reactions []*MessageReaction `json:"reactions,omitempty" url:"reactions,omitempty"`
 	SlackInfo *SlackMessageInfo  `json:"slack_info,omitempty" url:"slack_info,omitempty"`
@@ -13477,6 +13740,20 @@ func (m *Message) GetFileURLs() []string {
 	return m.FileURLs
 }
 
+func (m *Message) GetGoogleChatInfo() *GoogleChatInfo {
+	if m == nil {
+		return nil
+	}
+	return m.GoogleChatInfo
+}
+
+func (m *Message) GetHasFullBody() bool {
+	if m == nil {
+		return false
+	}
+	return m.HasFullBody
+}
+
 func (m *Message) GetID() string {
 	if m == nil {
 		return ""
@@ -13496,6 +13773,13 @@ func (m *Message) GetMessageHTML() string {
 		return ""
 	}
 	return m.MessageHTML
+}
+
+func (m *Message) GetMicrosoftTeamsInfo() *MicrosoftTeamsInfo {
+	if m == nil {
+		return nil
+	}
+	return m.MicrosoftTeamsInfo
 }
 
 func (m *Message) GetReactions() []*MessageReaction {
@@ -13577,6 +13861,20 @@ func (m *Message) SetFileURLs(fileURLs []string) {
 	m.require(messageFieldFileURLs)
 }
 
+// SetGoogleChatInfo sets the GoogleChatInfo field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (m *Message) SetGoogleChatInfo(googleChatInfo *GoogleChatInfo) {
+	m.GoogleChatInfo = googleChatInfo
+	m.require(messageFieldGoogleChatInfo)
+}
+
+// SetHasFullBody sets the HasFullBody field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (m *Message) SetHasFullBody(hasFullBody bool) {
+	m.HasFullBody = hasFullBody
+	m.require(messageFieldHasFullBody)
+}
+
 // SetID sets the ID field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (m *Message) SetID(id string) {
@@ -13596,6 +13894,13 @@ func (m *Message) SetIsPrivate(isPrivate bool) {
 func (m *Message) SetMessageHTML(messageHTML string) {
 	m.MessageHTML = messageHTML
 	m.require(messageFieldMessageHTML)
+}
+
+// SetMicrosoftTeamsInfo sets the MicrosoftTeamsInfo field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (m *Message) SetMicrosoftTeamsInfo(microsoftTeamsInfo *MicrosoftTeamsInfo) {
+	m.MicrosoftTeamsInfo = microsoftTeamsInfo
+	m.require(messageFieldMicrosoftTeamsInfo)
 }
 
 // SetReactions sets the Reactions field and marks it as non-optional;
@@ -13914,6 +14219,605 @@ func (m *MessageReaction) MarshalJSON() ([]byte, error) {
 }
 
 func (m *MessageReaction) String() string {
+	if m == nil {
+		return "<nil>"
+	}
+	if len(m.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(m.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(m); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", m)
+}
+
+var (
+	messageReactionResponseBodyFieldData      = big.NewInt(1 << 0)
+	messageReactionResponseBodyFieldRequestID = big.NewInt(1 << 1)
+)
+
+type MessageReactionResponseBody struct {
+	Data *Message `json:"data" url:"data"`
+	// The request ID for tracking.
+	RequestID string `json:"request_id" url:"request_id"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (m *MessageReactionResponseBody) GetData() *Message {
+	if m == nil {
+		return nil
+	}
+	return m.Data
+}
+
+func (m *MessageReactionResponseBody) GetRequestID() string {
+	if m == nil {
+		return ""
+	}
+	return m.RequestID
+}
+
+func (m *MessageReactionResponseBody) GetExtraProperties() map[string]interface{} {
+	if m == nil {
+		return nil
+	}
+	return m.extraProperties
+}
+
+func (m *MessageReactionResponseBody) require(field *big.Int) {
+	next := new(big.Int)
+	if m.explicitFields != nil {
+		next.Set(m.explicitFields)
+	}
+	next.Or(next, field)
+	m.explicitFields = next
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (m *MessageReactionResponseBody) SetData(data *Message) {
+	m.Data = data
+	m.require(messageReactionResponseBodyFieldData)
+}
+
+// SetRequestID sets the RequestID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (m *MessageReactionResponseBody) SetRequestID(requestID string) {
+	m.RequestID = requestID
+	m.require(messageReactionResponseBodyFieldRequestID)
+}
+
+func (m *MessageReactionResponseBody) UnmarshalJSON(data []byte) error {
+	type unmarshaler MessageReactionResponseBody
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*m = MessageReactionResponseBody(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *m)
+	if err != nil {
+		return err
+	}
+	m.extraProperties = extraProperties
+	m.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (m *MessageReactionResponseBody) MarshalJSON() ([]byte, error) {
+	type embed MessageReactionResponseBody
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*m),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, m.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (m *MessageReactionResponseBody) String() string {
+	if m == nil {
+		return "<nil>"
+	}
+	if len(m.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(m.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(m); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", m)
+}
+
+var (
+	messageWithFullBodyFieldAuthor             = big.NewInt(1 << 0)
+	messageWithFullBodyFieldAuthorUnverified   = big.NewInt(1 << 1)
+	messageWithFullBodyFieldEmailInfo          = big.NewInt(1 << 2)
+	messageWithFullBodyFieldFileURLs           = big.NewInt(1 << 3)
+	messageWithFullBodyFieldFullMessageHTML    = big.NewInt(1 << 4)
+	messageWithFullBodyFieldGoogleChatInfo     = big.NewInt(1 << 5)
+	messageWithFullBodyFieldHasFullBody        = big.NewInt(1 << 6)
+	messageWithFullBodyFieldID                 = big.NewInt(1 << 7)
+	messageWithFullBodyFieldIsPrivate          = big.NewInt(1 << 8)
+	messageWithFullBodyFieldMessageHTML        = big.NewInt(1 << 9)
+	messageWithFullBodyFieldMicrosoftTeamsInfo = big.NewInt(1 << 10)
+	messageWithFullBodyFieldReactions          = big.NewInt(1 << 11)
+	messageWithFullBodyFieldSlackInfo          = big.NewInt(1 << 12)
+	messageWithFullBodyFieldSource             = big.NewInt(1 << 13)
+	messageWithFullBodyFieldThreadID           = big.NewInt(1 << 14)
+	messageWithFullBodyFieldTimestamp          = big.NewInt(1 << 15)
+)
+
+// messageWithFullBodyNullableFields maps the wire names of MessageWithFullBody's nullable fields (required or optional) to their field bits.
+var messageWithFullBodyNullableFields = map[string]*big.Int{
+	"author":    messageWithFullBodyFieldAuthor,
+	"reactions": messageWithFullBodyFieldReactions,
+}
+
+type MessageWithFullBody struct {
+	Author *MessageAuthor `json:"author,omitempty" url:"author,omitempty"`
+	// Whether this message's author identity has NOT been verified. True for public form submissions, unverified chat widget visitors, and emails that failed sender authentication. For emails, read email_info.sender_authentication_status to tell an authentication failure apart from the other cases.
+	AuthorUnverified bool              `json:"author_unverified" url:"author_unverified"`
+	EmailInfo        *EmailMessageInfo `json:"email_info,omitempty" url:"email_info,omitempty"`
+	// The URLs of the files in the message, if any. Signed download URLs. Fetch with a plain GET, no Authorization header.
+	FileURLs []string `json:"file_urls,omitempty" url:"file_urls,omitempty"`
+	// The full original email HTML as received, including the quoted history that message_html omits. Present only when has_full_body is true. This HTML is not sanitized.
+	FullMessageHTML *string         `json:"full_message_html,omitempty" url:"full_message_html,omitempty"`
+	GoogleChatInfo  *GoogleChatInfo `json:"google_chat_info,omitempty" url:"google_chat_info,omitempty"`
+	// Whether the full original email has visible text that message_html omits, such as quoted history or answers typed inline inside it. Fetch the full email with GET /issues/{id}/messages/{message_id}. Always false for messages that are not emails. Some older emails read false here; the single-message endpoint checks them directly.
+	HasFullBody bool `json:"has_full_body" url:"has_full_body"`
+	// The top-level Pylon message ID. Use this value as message_id when replying or when targeting an internal note's thread.
+	ID string `json:"id" url:"id"`
+	// Whether the message is an internal note. If true, the message is not visible to the requester; if false, it is customer-visible.
+	IsPrivate bool `json:"is_private" url:"is_private"`
+	// The HTML body of the message. For emails, this is the newest reply only; quoted history below it is removed.
+	MessageHTML        string              `json:"message_html" url:"message_html"`
+	MicrosoftTeamsInfo *MicrosoftTeamsInfo `json:"microsoft_teams_info,omitempty" url:"microsoft_teams_info,omitempty"`
+	// The emoji reactions currently on the message, grouped by emoji.
+	Reactions []*MessageReaction `json:"reactions,omitempty" url:"reactions,omitempty"`
+	SlackInfo *SlackMessageInfo  `json:"slack_info,omitempty" url:"slack_info,omitempty"`
+	// The source of the message.
+	Source string `json:"source" url:"source"`
+	// The Pylon internal thread ID. This is set only for internal notes and can be passed as thread_id when creating an internal note.
+	ThreadID *string `json:"thread_id,omitempty" url:"thread_id,omitempty"`
+	// The time at which the message was created.
+	Timestamp time.Time `json:"timestamp" url:"timestamp"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (m *MessageWithFullBody) GetAuthor() *MessageAuthor {
+	if m == nil {
+		return nil
+	}
+	return m.Author
+}
+
+func (m *MessageWithFullBody) GetAuthorUnverified() bool {
+	if m == nil {
+		return false
+	}
+	return m.AuthorUnverified
+}
+
+func (m *MessageWithFullBody) GetEmailInfo() *EmailMessageInfo {
+	if m == nil {
+		return nil
+	}
+	return m.EmailInfo
+}
+
+func (m *MessageWithFullBody) GetFileURLs() []string {
+	if m == nil {
+		return nil
+	}
+	return m.FileURLs
+}
+
+func (m *MessageWithFullBody) GetFullMessageHTML() *string {
+	if m == nil {
+		return nil
+	}
+	return m.FullMessageHTML
+}
+
+func (m *MessageWithFullBody) GetGoogleChatInfo() *GoogleChatInfo {
+	if m == nil {
+		return nil
+	}
+	return m.GoogleChatInfo
+}
+
+func (m *MessageWithFullBody) GetHasFullBody() bool {
+	if m == nil {
+		return false
+	}
+	return m.HasFullBody
+}
+
+func (m *MessageWithFullBody) GetID() string {
+	if m == nil {
+		return ""
+	}
+	return m.ID
+}
+
+func (m *MessageWithFullBody) GetIsPrivate() bool {
+	if m == nil {
+		return false
+	}
+	return m.IsPrivate
+}
+
+func (m *MessageWithFullBody) GetMessageHTML() string {
+	if m == nil {
+		return ""
+	}
+	return m.MessageHTML
+}
+
+func (m *MessageWithFullBody) GetMicrosoftTeamsInfo() *MicrosoftTeamsInfo {
+	if m == nil {
+		return nil
+	}
+	return m.MicrosoftTeamsInfo
+}
+
+func (m *MessageWithFullBody) GetReactions() []*MessageReaction {
+	if m == nil {
+		return nil
+	}
+	return m.Reactions
+}
+
+func (m *MessageWithFullBody) GetSlackInfo() *SlackMessageInfo {
+	if m == nil {
+		return nil
+	}
+	return m.SlackInfo
+}
+
+func (m *MessageWithFullBody) GetSource() string {
+	if m == nil {
+		return ""
+	}
+	return m.Source
+}
+
+func (m *MessageWithFullBody) GetThreadID() *string {
+	if m == nil {
+		return nil
+	}
+	return m.ThreadID
+}
+
+func (m *MessageWithFullBody) GetTimestamp() time.Time {
+	if m == nil {
+		return time.Time{}
+	}
+	return m.Timestamp
+}
+
+func (m *MessageWithFullBody) GetExtraProperties() map[string]interface{} {
+	if m == nil {
+		return nil
+	}
+	return m.extraProperties
+}
+
+func (m *MessageWithFullBody) require(field *big.Int) {
+	next := new(big.Int)
+	if m.explicitFields != nil {
+		next.Set(m.explicitFields)
+	}
+	next.Or(next, field)
+	m.explicitFields = next
+}
+
+// SetAuthor sets the Author field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (m *MessageWithFullBody) SetAuthor(author *MessageAuthor) {
+	m.Author = author
+	m.require(messageWithFullBodyFieldAuthor)
+}
+
+// SetAuthorUnverified sets the AuthorUnverified field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (m *MessageWithFullBody) SetAuthorUnverified(authorUnverified bool) {
+	m.AuthorUnverified = authorUnverified
+	m.require(messageWithFullBodyFieldAuthorUnverified)
+}
+
+// SetEmailInfo sets the EmailInfo field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (m *MessageWithFullBody) SetEmailInfo(emailInfo *EmailMessageInfo) {
+	m.EmailInfo = emailInfo
+	m.require(messageWithFullBodyFieldEmailInfo)
+}
+
+// SetFileURLs sets the FileURLs field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (m *MessageWithFullBody) SetFileURLs(fileURLs []string) {
+	m.FileURLs = fileURLs
+	m.require(messageWithFullBodyFieldFileURLs)
+}
+
+// SetFullMessageHTML sets the FullMessageHTML field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (m *MessageWithFullBody) SetFullMessageHTML(fullMessageHTML *string) {
+	m.FullMessageHTML = fullMessageHTML
+	m.require(messageWithFullBodyFieldFullMessageHTML)
+}
+
+// SetGoogleChatInfo sets the GoogleChatInfo field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (m *MessageWithFullBody) SetGoogleChatInfo(googleChatInfo *GoogleChatInfo) {
+	m.GoogleChatInfo = googleChatInfo
+	m.require(messageWithFullBodyFieldGoogleChatInfo)
+}
+
+// SetHasFullBody sets the HasFullBody field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (m *MessageWithFullBody) SetHasFullBody(hasFullBody bool) {
+	m.HasFullBody = hasFullBody
+	m.require(messageWithFullBodyFieldHasFullBody)
+}
+
+// SetID sets the ID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (m *MessageWithFullBody) SetID(id string) {
+	m.ID = id
+	m.require(messageWithFullBodyFieldID)
+}
+
+// SetIsPrivate sets the IsPrivate field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (m *MessageWithFullBody) SetIsPrivate(isPrivate bool) {
+	m.IsPrivate = isPrivate
+	m.require(messageWithFullBodyFieldIsPrivate)
+}
+
+// SetMessageHTML sets the MessageHTML field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (m *MessageWithFullBody) SetMessageHTML(messageHTML string) {
+	m.MessageHTML = messageHTML
+	m.require(messageWithFullBodyFieldMessageHTML)
+}
+
+// SetMicrosoftTeamsInfo sets the MicrosoftTeamsInfo field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (m *MessageWithFullBody) SetMicrosoftTeamsInfo(microsoftTeamsInfo *MicrosoftTeamsInfo) {
+	m.MicrosoftTeamsInfo = microsoftTeamsInfo
+	m.require(messageWithFullBodyFieldMicrosoftTeamsInfo)
+}
+
+// SetReactions sets the Reactions field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (m *MessageWithFullBody) SetReactions(reactions []*MessageReaction) {
+	m.Reactions = reactions
+	m.require(messageWithFullBodyFieldReactions)
+}
+
+// SetSlackInfo sets the SlackInfo field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (m *MessageWithFullBody) SetSlackInfo(slackInfo *SlackMessageInfo) {
+	m.SlackInfo = slackInfo
+	m.require(messageWithFullBodyFieldSlackInfo)
+}
+
+// SetSource sets the Source field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (m *MessageWithFullBody) SetSource(source string) {
+	m.Source = source
+	m.require(messageWithFullBodyFieldSource)
+}
+
+// SetThreadID sets the ThreadID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (m *MessageWithFullBody) SetThreadID(threadID *string) {
+	m.ThreadID = threadID
+	m.require(messageWithFullBodyFieldThreadID)
+}
+
+// SetTimestamp sets the Timestamp field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (m *MessageWithFullBody) SetTimestamp(timestamp time.Time) {
+	m.Timestamp = timestamp
+	m.require(messageWithFullBodyFieldTimestamp)
+}
+
+func (m *MessageWithFullBody) UnmarshalJSON(data []byte) error {
+	type embed MessageWithFullBody
+	var unmarshaler = struct {
+		embed
+		Timestamp *internal.DateTime `json:"timestamp"`
+	}{
+		embed: embed(*m),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*m = MessageWithFullBody(unmarshaler.embed)
+	m.Timestamp = unmarshaler.Timestamp.Time()
+	extraProperties, err := internal.ExtractExtraProperties(data, *m)
+	if err != nil {
+		return err
+	}
+	m.extraProperties = extraProperties
+	presentFields, err := internal.ExplicitFieldsFromJSON(data, messageWithFullBodyNullableFields)
+	if err != nil {
+		return err
+	}
+	if presentFields != nil {
+		m.require(presentFields)
+	}
+	m.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (m *MessageWithFullBody) MarshalJSON() ([]byte, error) {
+	type embed MessageWithFullBody
+	var marshaler = struct {
+		embed
+		Timestamp *internal.DateTime `json:"timestamp"`
+	}{
+		embed:     embed(*m),
+		Timestamp: internal.NewDateTime(m.Timestamp),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, m.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (m *MessageWithFullBody) String() string {
+	if m == nil {
+		return "<nil>"
+	}
+	if len(m.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(m.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(m); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", m)
+}
+
+var (
+	microsoftTeamsInfoFieldChannelID = big.NewInt(1 << 0)
+	microsoftTeamsInfoFieldMessageID = big.NewInt(1 << 1)
+	microsoftTeamsInfoFieldPermalink = big.NewInt(1 << 2)
+	microsoftTeamsInfoFieldTeamID    = big.NewInt(1 << 3)
+)
+
+type MicrosoftTeamsInfo struct {
+	// The ID of the Microsoft Teams channel or group chat the message was posted in.
+	ChannelID string `json:"channel_id" url:"channel_id"`
+	// The Microsoft Teams message ID.
+	MessageID string `json:"message_id" url:"message_id"`
+	// A link that opens the message in Microsoft Teams. Omitted when unknown.
+	Permalink *string `json:"permalink,omitempty" url:"permalink,omitempty"`
+	// The Microsoft Teams team ID. Set only for messages posted in a team channel.
+	TeamID *string `json:"team_id,omitempty" url:"team_id,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (m *MicrosoftTeamsInfo) GetChannelID() string {
+	if m == nil {
+		return ""
+	}
+	return m.ChannelID
+}
+
+func (m *MicrosoftTeamsInfo) GetMessageID() string {
+	if m == nil {
+		return ""
+	}
+	return m.MessageID
+}
+
+func (m *MicrosoftTeamsInfo) GetPermalink() *string {
+	if m == nil {
+		return nil
+	}
+	return m.Permalink
+}
+
+func (m *MicrosoftTeamsInfo) GetTeamID() *string {
+	if m == nil {
+		return nil
+	}
+	return m.TeamID
+}
+
+func (m *MicrosoftTeamsInfo) GetExtraProperties() map[string]interface{} {
+	if m == nil {
+		return nil
+	}
+	return m.extraProperties
+}
+
+func (m *MicrosoftTeamsInfo) require(field *big.Int) {
+	next := new(big.Int)
+	if m.explicitFields != nil {
+		next.Set(m.explicitFields)
+	}
+	next.Or(next, field)
+	m.explicitFields = next
+}
+
+// SetChannelID sets the ChannelID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (m *MicrosoftTeamsInfo) SetChannelID(channelID string) {
+	m.ChannelID = channelID
+	m.require(microsoftTeamsInfoFieldChannelID)
+}
+
+// SetMessageID sets the MessageID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (m *MicrosoftTeamsInfo) SetMessageID(messageID string) {
+	m.MessageID = messageID
+	m.require(microsoftTeamsInfoFieldMessageID)
+}
+
+// SetPermalink sets the Permalink field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (m *MicrosoftTeamsInfo) SetPermalink(permalink *string) {
+	m.Permalink = permalink
+	m.require(microsoftTeamsInfoFieldPermalink)
+}
+
+// SetTeamID sets the TeamID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (m *MicrosoftTeamsInfo) SetTeamID(teamID *string) {
+	m.TeamID = teamID
+	m.require(microsoftTeamsInfoFieldTeamID)
+}
+
+func (m *MicrosoftTeamsInfo) UnmarshalJSON(data []byte) error {
+	type unmarshaler MicrosoftTeamsInfo
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*m = MicrosoftTeamsInfo(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *m)
+	if err != nil {
+		return err
+	}
+	m.extraProperties = extraProperties
+	m.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (m *MicrosoftTeamsInfo) MarshalJSON() ([]byte, error) {
+	type embed MicrosoftTeamsInfo
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*m),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, m.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (m *MicrosoftTeamsInfo) String() string {
 	if m == nil {
 		return "<nil>"
 	}

@@ -7,6 +7,7 @@ import (
 	fmt "fmt"
 	internal "github.com/pylon-labs/pylon-go/internal"
 	big "math/big"
+	time "time"
 )
 
 var (
@@ -679,6 +680,7 @@ var (
 	userFieldRoles         = big.NewInt(1 << 9)
 	userFieldSkills        = big.NewInt(1 << 10)
 	userFieldStatus        = big.NewInt(1 << 11)
+	userFieldUpdatedAt     = big.NewInt(1 << 12)
 )
 
 // userNullableFields maps the wire names of User's nullable fields (required or optional) to their field bits.
@@ -715,6 +717,8 @@ type User struct {
 	Skills []*UserSkill `json:"skills,omitempty" url:"skills,omitempty"`
 	// The status of the user. Standard values are `active`, `away`, and `out_of_office`; custom status slugs are also supported. See GET /user-statuses for each status's category.
 	Status string `json:"status" url:"status"`
+	// The latest update timestamp stored on the user record. Changes confined to role assignments or routing skills can leave this value unchanged.
+	UpdatedAt time.Time `json:"updated_at" url:"updated_at"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -805,6 +809,13 @@ func (u *User) GetStatus() string {
 		return ""
 	}
 	return u.Status
+}
+
+func (u *User) GetUpdatedAt() time.Time {
+	if u == nil {
+		return time.Time{}
+	}
+	return u.UpdatedAt
 }
 
 func (u *User) GetExtraProperties() map[string]interface{} {
@@ -907,13 +918,26 @@ func (u *User) SetStatus(status string) {
 	u.require(userFieldStatus)
 }
 
+// SetUpdatedAt sets the UpdatedAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *User) SetUpdatedAt(updatedAt time.Time) {
+	u.UpdatedAt = updatedAt
+	u.require(userFieldUpdatedAt)
+}
+
 func (u *User) UnmarshalJSON(data []byte) error {
-	type unmarshaler User
-	var value unmarshaler
-	if err := json.Unmarshal(data, &value); err != nil {
+	type embed User
+	var unmarshaler = struct {
+		embed
+		UpdatedAt *internal.DateTime `json:"updated_at"`
+	}{
+		embed: embed(*u),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
 		return err
 	}
-	*u = User(value)
+	*u = User(unmarshaler.embed)
+	u.UpdatedAt = unmarshaler.UpdatedAt.Time()
 	extraProperties, err := internal.ExtractExtraProperties(data, *u)
 	if err != nil {
 		return err
@@ -934,8 +958,10 @@ func (u *User) MarshalJSON() ([]byte, error) {
 	type embed User
 	var marshaler = struct {
 		embed
+		UpdatedAt *internal.DateTime `json:"updated_at"`
 	}{
-		embed: embed(*u),
+		embed:     embed(*u),
+		UpdatedAt: internal.NewDateTime(u.UpdatedAt),
 	}
 	explicitMarshaler := internal.HandleExplicitFields(marshaler, u.explicitFields)
 	return json.Marshal(explicitMarshaler)

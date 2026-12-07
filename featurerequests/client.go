@@ -95,7 +95,7 @@ func (c *Client) Merge(
 	return response.Body, nil
 }
 
-// Returns feature requests matching the given criteria. Supports semantic search, status filtering, and pagination.
+// Returns feature requests matching the given criteria. Supports keyword search, status filtering, and pagination.
 //
 // **Rate limit:** 120 requests per minute
 //

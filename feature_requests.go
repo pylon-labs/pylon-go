@@ -367,7 +367,7 @@ type FeatureRequestsSearchRequest struct {
 	Cursor *string `json:"cursor,omitempty" url:"-"`
 	// The maximum number of feature requests to return. Defaults to 100, max 1000.
 	Limit *int64 `json:"limit,omitempty" url:"-"`
-	// A search query string for semantic and keyword matching. Pagination covers the ranked search results when a query is provided. Omit the query to list all feature requests matching the filters.
+	// A search query string for keyword matching. Pagination covers the ranked search results when a query is provided. Omit the query to list all feature requests matching the filters.
 	Query *string `json:"query,omitempty" url:"-"`
 	// Filter by one or more request statuses. Each value can be a built-in status (new, in_progress, closed, archived) or a custom status slug.
 	RequestStatuses []string `json:"request_statuses,omitempty" url:"-"`
