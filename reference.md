@@ -5966,6 +5966,14 @@ client.Issues.CreateDraftReply(
 <dl>
 <dd>
 
+**attachmentURLs:** `[]string` — URLs of up to 50 files to attach to this draft reply. On update, this replaces the attachment list. Omit it or pass an empty list to clear the attachments.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
 **bccEmails:** `[]string` — The draft's BCC recipients. See to_emails.
     
 </dd>
@@ -8012,6 +8020,84 @@ client.Projects.Update(
 <dd>
 
 **startDate:** `*string` — Start date for this project, in RFC 3339 format. Set to an empty string to clear it.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+## Slas
+<details><summary><code>client.Slas.List() -> *pylon.GetSlasResponseBody</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get SLAs changed since a time
+Returns SLAs in the order they last changed, oldest first, including deleted SLAs.
+
+**Rate limit:** 300 requests per minute
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &pylon.SlasListRequest{}
+client.Slas.List(
+    context.TODO(),
+    request,
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**updatedAfter:** `*time.Time` — Return SLAs whose updated_at is at or after this RFC3339 time. Required unless cursor is set, in which case it is ignored.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**cursor:** `*string` — The cursor from the previous page's pagination.cursor.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**limit:** `*int64` — The number of SLAs to fetch. Defaults to 100. Must be between 1 and 1000.
     
 </dd>
 </dl>
@@ -12770,6 +12856,70 @@ client.Issues.Messages.Redact(
 </dl>
 </details>
 
+## Issues Slas
+<details><summary><code>client.Issues.Slas.List(IssueID) -> *pylon.GetIssueSlasResponseBody</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get an issue's SLAs
+Returns the issue's current SLAs, newest first. Deleted SLAs are left out.
+
+**Rate limit:** 300 requests per minute
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &issues.IssuesSlasListRequest{
+    IssueID: "id",
+}
+client.Issues.Slas.List(
+    context.TODO(),
+    request,
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**issueID:** `string` — The ID or number of the issue.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 ## Issues SurveyResponses
 <details><summary><code>client.Issues.SurveyResponses.List(IssueID) -> *pylon.GetIssueSurveyResponsesResponseBody</code></summary>
 <dl>
@@ -14781,6 +14931,93 @@ client.KnowledgeBases.Themes.Publish(
 </dl>
 </details>
 
+## Qa Scores
+<details><summary><code>client.Qa.Scores.List() -> *pylon.GetQaScoresResponseBody</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Returns one row per submitted metric grade, ordered by grade ID. Available when Human QA is enabled.
+Requires an API token with issue read access and either Quality Assurance read or workspace admin permissions. Each row is subject to the token's issue access.
+A page can have fewer than limit grades, including zero. Continue while pagination is present.
+
+**Rate limit:** 30 requests per minute
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &qa.QaScoresListRequest{}
+client.Qa.Scores.List(
+    context.TODO(),
+    request,
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**cursor:** `*string` — The opaque cursor from the previous page. Use the same API identity and time filters across pages.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**limit:** `*int64` — The maximum number of grades to return, from 1 to 200. Omit or set to 0 to use the default of 100.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**startTime:** `*time.Time` — Filter on the review's submission time at or after this timestamp. Use RFC3339.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**endTime:** `*time.Time` — Filter on the review's submission time before this timestamp. Use RFC3339.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 ## Surveys Responses
 <details><summary><code>client.Surveys.Responses.List(SurveyID) -> *pylon.GetSurveyResponsesResponseBody</code></summary>
 <dl>
@@ -14795,6 +15032,7 @@ client.KnowledgeBases.Themes.Publish(
 <dd>
 
 Returns paginated survey responses visible to the caller, optionally filtered by time range, account, or contact.
+Responses to surveys on issues the caller cannot read are omitted, so a page can hold fewer than limit responses, even none. Keep requesting with pagination.cursor while has_next_page is true.
 
 **Rate limit:** 300 requests per minute
 </dd>
