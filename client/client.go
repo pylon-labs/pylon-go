@@ -27,6 +27,8 @@ import (
 	milestones "github.com/pylon-labs/pylon-go/milestones"
 	option "github.com/pylon-labs/pylon-go/option"
 	projects "github.com/pylon-labs/pylon-go/projects"
+	qaclient "github.com/pylon-labs/pylon-go/qa/client"
+	slas "github.com/pylon-labs/pylon-go/slas"
 	surveysclient "github.com/pylon-labs/pylon-go/surveys/client"
 	tags "github.com/pylon-labs/pylon-go/tags"
 	tasksclient "github.com/pylon-labs/pylon-go/tasks/client"
@@ -61,6 +63,7 @@ type Client struct {
 	Me                *me.Client
 	Milestones        *milestones.Client
 	Projects          *projects.Client
+	Slas              *slas.Client
 	Surveys           *surveysclient.Client
 	Tags              *tags.Client
 	TaskStatuses      *taskstatuses.Client
@@ -71,6 +74,7 @@ type Client struct {
 	UserRoles         *userroles.Client
 	UserStatuses      *userstatuses.Client
 	Users             *users.Client
+	Qa                *qaclient.Client
 
 	options *core.RequestOptions
 	baseURL string
@@ -101,6 +105,7 @@ func NewClient(opts ...option.RequestOption) *Client {
 		Me:                me.NewClient(options),
 		Milestones:        milestones.NewClient(options),
 		Projects:          projects.NewClient(options),
+		Slas:              slas.NewClient(options),
 		Surveys:           surveysclient.NewClient(options),
 		Tags:              tags.NewClient(options),
 		TaskStatuses:      taskstatuses.NewClient(options),
@@ -111,6 +116,7 @@ func NewClient(opts ...option.RequestOption) *Client {
 		UserRoles:         userroles.NewClient(options),
 		UserStatuses:      userstatuses.NewClient(options),
 		Users:             users.NewClient(options),
+		Qa:                qaclient.NewClient(options),
 		options:           options,
 		baseURL:           options.BaseURL,
 		caller: internal.NewCaller(

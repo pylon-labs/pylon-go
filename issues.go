@@ -465,17 +465,20 @@ func (i *IssuesCreateAiResponseRequest) MarshalJSON() ([]byte, error) {
 }
 
 var (
-	issuesCreateDraftReplyRequestFieldIssueID   = big.NewInt(1 << 0)
-	issuesCreateDraftReplyRequestFieldBccEmails = big.NewInt(1 << 1)
-	issuesCreateDraftReplyRequestFieldBodyHTML  = big.NewInt(1 << 2)
-	issuesCreateDraftReplyRequestFieldCcEmails  = big.NewInt(1 << 3)
-	issuesCreateDraftReplyRequestFieldToEmails  = big.NewInt(1 << 4)
-	issuesCreateDraftReplyRequestFieldUserID    = big.NewInt(1 << 5)
+	issuesCreateDraftReplyRequestFieldIssueID        = big.NewInt(1 << 0)
+	issuesCreateDraftReplyRequestFieldAttachmentURLs = big.NewInt(1 << 1)
+	issuesCreateDraftReplyRequestFieldBccEmails      = big.NewInt(1 << 2)
+	issuesCreateDraftReplyRequestFieldBodyHTML       = big.NewInt(1 << 3)
+	issuesCreateDraftReplyRequestFieldCcEmails       = big.NewInt(1 << 4)
+	issuesCreateDraftReplyRequestFieldToEmails       = big.NewInt(1 << 5)
+	issuesCreateDraftReplyRequestFieldUserID         = big.NewInt(1 << 6)
 )
 
 type IssuesCreateDraftReplyRequest struct {
 	// The ID of the issue.
 	IssueID string `json:"-" url:"-"`
+	// URLs of up to 50 files to attach to this draft reply. On update, this replaces the attachment list. Omit it or pass an empty list to clear the attachments.
+	AttachmentURLs []string `json:"attachment_urls,omitempty" url:"-"`
 	// The draft's BCC recipients. See to_emails.
 	BccEmails []string `json:"bcc_emails,omitempty" url:"-"`
 	// The draft body in HTML.
@@ -505,6 +508,13 @@ func (i *IssuesCreateDraftReplyRequest) require(field *big.Int) {
 func (i *IssuesCreateDraftReplyRequest) SetIssueID(issueID string) {
 	i.IssueID = issueID
 	i.require(issuesCreateDraftReplyRequestFieldIssueID)
+}
+
+// SetAttachmentURLs sets the AttachmentURLs field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *IssuesCreateDraftReplyRequest) SetAttachmentURLs(attachmentURLs []string) {
+	i.AttachmentURLs = attachmentURLs
+	i.require(issuesCreateDraftReplyRequestFieldAttachmentURLs)
 }
 
 // SetBccEmails sets the BccEmails field and marks it as non-optional;

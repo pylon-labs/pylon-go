@@ -5982,7 +5982,7 @@ type ErrorAPIResponseBody struct {
 	// A stable machine-readable identifier for this failure, safe to branch on
 	// instead of the message text. Omitted when the failure has no assigned code.
 	//
-	// Known values: `recipients_suppressed`, `email_bounced`, `internal_issue_reply_not_allowed`, `duplicate_object`, `invalid_authorization_header`, `invalid_api_token`, `invalid_oauth_token`, `wrong_region_token`, `organization_deactivated`, `organization_suspended`, `permission_denied`, `oauth_not_permitted`, `rate_limited`, `not_found`, `method_not_allowed`, `payload_too_large`, `invalid_request_body`, `internal_error`, `invalid_webhook_credentials`, `organization_inactive`, `invalid_filter`, `invalid_user_id`. This list is not exhaustive.
+	// Known values: `recipients_suppressed`, `email_bounced`, `internal_issue_reply_not_allowed`, `duplicate_object`, `invalid_authorization_header`, `invalid_api_token`, `invalid_oauth_token`, `wrong_region_token`, `organization_deactivated`, `organization_suspended`, `ip_not_allowed`, `permission_denied`, `oauth_not_permitted`, `rate_limited`, `not_found`, `method_not_allowed`, `payload_too_large`, `invalid_request_body`, `internal_error`, `invalid_webhook_credentials`, `organization_inactive`, `invalid_filter`, `invalid_user_id`. This list is not exhaustive.
 	Code *string `json:"code,omitempty" url:"code,omitempty"`
 	// The list of errors.
 	Errors []string `json:"errors,omitempty" url:"errors,omitempty"`
@@ -8467,6 +8467,110 @@ func (g *GetIssueMessagesResponseBody) String() string {
 }
 
 var (
+	getIssueSlasResponseBodyFieldData      = big.NewInt(1 << 0)
+	getIssueSlasResponseBodyFieldRequestID = big.NewInt(1 << 1)
+)
+
+type GetIssueSlasResponseBody struct {
+	// The data payload of the response.
+	Data []*SLARecord `json:"data" url:"data"`
+	// The request ID for tracking.
+	RequestID string `json:"request_id" url:"request_id"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (g *GetIssueSlasResponseBody) GetData() []*SLARecord {
+	if g == nil {
+		return nil
+	}
+	return g.Data
+}
+
+func (g *GetIssueSlasResponseBody) GetRequestID() string {
+	if g == nil {
+		return ""
+	}
+	return g.RequestID
+}
+
+func (g *GetIssueSlasResponseBody) GetExtraProperties() map[string]interface{} {
+	if g == nil {
+		return nil
+	}
+	return g.extraProperties
+}
+
+func (g *GetIssueSlasResponseBody) require(field *big.Int) {
+	next := new(big.Int)
+	if g.explicitFields != nil {
+		next.Set(g.explicitFields)
+	}
+	next.Or(next, field)
+	g.explicitFields = next
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetIssueSlasResponseBody) SetData(data []*SLARecord) {
+	g.Data = data
+	g.require(getIssueSlasResponseBodyFieldData)
+}
+
+// SetRequestID sets the RequestID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetIssueSlasResponseBody) SetRequestID(requestID string) {
+	g.RequestID = requestID
+	g.require(getIssueSlasResponseBodyFieldRequestID)
+}
+
+func (g *GetIssueSlasResponseBody) UnmarshalJSON(data []byte) error {
+	type unmarshaler GetIssueSlasResponseBody
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*g = GetIssueSlasResponseBody(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *g)
+	if err != nil {
+		return err
+	}
+	g.extraProperties = extraProperties
+	g.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (g *GetIssueSlasResponseBody) MarshalJSON() ([]byte, error) {
+	type embed GetIssueSlasResponseBody
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*g),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, g.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (g *GetIssueSlasResponseBody) String() string {
+	if g == nil {
+		return "<nil>"
+	}
+	if len(g.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(g.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(g); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", g)
+}
+
+var (
 	getIssueSurveyResponsesResponseBodyFieldData       = big.NewInt(1 << 0)
 	getIssueSurveyResponsesResponseBodyFieldIssueID    = big.NewInt(1 << 1)
 	getIssueSurveyResponsesResponseBodyFieldPagination = big.NewInt(1 << 2)
@@ -8900,6 +9004,126 @@ func (g *GetKnowledgeBaseThemeResponseBody) MarshalJSON() ([]byte, error) {
 }
 
 func (g *GetKnowledgeBaseThemeResponseBody) String() string {
+	if g == nil {
+		return "<nil>"
+	}
+	if len(g.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(g.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(g); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", g)
+}
+
+var (
+	getQaScoresResponseBodyFieldData       = big.NewInt(1 << 0)
+	getQaScoresResponseBodyFieldPagination = big.NewInt(1 << 1)
+	getQaScoresResponseBodyFieldRequestID  = big.NewInt(1 << 2)
+)
+
+type GetQaScoresResponseBody struct {
+	// One row per submitted metric grade.
+	Data       []*QaScore  `json:"data" url:"data"`
+	Pagination *Pagination `json:"pagination,omitempty" url:"pagination,omitempty"`
+	// The request ID for tracking.
+	RequestID string `json:"request_id" url:"request_id"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (g *GetQaScoresResponseBody) GetData() []*QaScore {
+	if g == nil {
+		return nil
+	}
+	return g.Data
+}
+
+func (g *GetQaScoresResponseBody) GetPagination() *Pagination {
+	if g == nil {
+		return nil
+	}
+	return g.Pagination
+}
+
+func (g *GetQaScoresResponseBody) GetRequestID() string {
+	if g == nil {
+		return ""
+	}
+	return g.RequestID
+}
+
+func (g *GetQaScoresResponseBody) GetExtraProperties() map[string]interface{} {
+	if g == nil {
+		return nil
+	}
+	return g.extraProperties
+}
+
+func (g *GetQaScoresResponseBody) require(field *big.Int) {
+	next := new(big.Int)
+	if g.explicitFields != nil {
+		next.Set(g.explicitFields)
+	}
+	next.Or(next, field)
+	g.explicitFields = next
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetQaScoresResponseBody) SetData(data []*QaScore) {
+	g.Data = data
+	g.require(getQaScoresResponseBodyFieldData)
+}
+
+// SetPagination sets the Pagination field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetQaScoresResponseBody) SetPagination(pagination *Pagination) {
+	g.Pagination = pagination
+	g.require(getQaScoresResponseBodyFieldPagination)
+}
+
+// SetRequestID sets the RequestID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetQaScoresResponseBody) SetRequestID(requestID string) {
+	g.RequestID = requestID
+	g.require(getQaScoresResponseBodyFieldRequestID)
+}
+
+func (g *GetQaScoresResponseBody) UnmarshalJSON(data []byte) error {
+	type unmarshaler GetQaScoresResponseBody
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*g = GetQaScoresResponseBody(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *g)
+	if err != nil {
+		return err
+	}
+	g.extraProperties = extraProperties
+	g.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (g *GetQaScoresResponseBody) MarshalJSON() ([]byte, error) {
+	type embed GetQaScoresResponseBody
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*g),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, g.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (g *GetQaScoresResponseBody) String() string {
 	if g == nil {
 		return "<nil>"
 	}
@@ -15660,6 +15884,345 @@ func (p *PublishKnowledgeBaseThemeResponseBody) String() string {
 }
 
 var (
+	qaScoreFieldAgentID        = big.NewInt(1 << 0)
+	qaScoreFieldID             = big.NewInt(1 << 1)
+	qaScoreFieldIssueID        = big.NewInt(1 << 2)
+	qaScoreFieldLevel          = big.NewInt(1 << 3)
+	qaScoreFieldMetricID       = big.NewInt(1 << 4)
+	qaScoreFieldMetricName     = big.NewInt(1 << 5)
+	qaScoreFieldOptionID       = big.NewInt(1 << 6)
+	qaScoreFieldOptionLabel    = big.NewInt(1 << 7)
+	qaScoreFieldOutcome        = big.NewInt(1 << 8)
+	qaScoreFieldReviewID       = big.NewInt(1 << 9)
+	qaScoreFieldReviewerUserID = big.NewInt(1 << 10)
+	qaScoreFieldSource         = big.NewInt(1 << 11)
+	qaScoreFieldSubmittedAt    = big.NewInt(1 << 12)
+	qaScoreFieldTarget         = big.NewInt(1 << 13)
+	qaScoreFieldTeammateUserID = big.NewInt(1 << 14)
+)
+
+type QaScore struct {
+	// The ID of the AI agent being graded, when the target is agent.
+	AgentID *string `json:"agent_id,omitempty" url:"agent_id,omitempty"`
+	// The stable ID of this metric grade.
+	ID string `json:"id" url:"id"`
+	// The ID of the issue reviewed.
+	IssueID string `json:"issue_id" url:"issue_id"`
+	// The grade level, when it can be determined.
+	//
+	// Known values: `exceeds`, `meets`, `below`, `violation`, `indeterminate`. This list is not exhaustive.
+	Level *string `json:"level,omitempty" url:"level,omitempty"`
+	// The ID of the metric being graded.
+	MetricID string `json:"metric_id" url:"metric_id"`
+	// The metric name from the version used for this grade.
+	MetricName string `json:"metric_name" url:"metric_name"`
+	// The ID of the selected grade option, when known.
+	OptionID *string `json:"option_id,omitempty" url:"option_id,omitempty"`
+	// The option label from the metric version used for this grade, when known.
+	OptionLabel *string `json:"option_label,omitempty" url:"option_label,omitempty"`
+	// The reviewer's outcome, including for older grades whose option is unknown.
+	//
+	// Known values: `pass`, `fail`, `not_applicable`. This list is not exhaustive.
+	Outcome string `json:"outcome" url:"outcome"`
+	// The ID of the submitted review.
+	ReviewID string `json:"review_id" url:"review_id"`
+	// The ID of the teammate who submitted the review.
+	ReviewerUserID string `json:"reviewer_user_id" url:"reviewer_user_id"`
+	// The source of the grade. Human QA scores have source human_qa.
+	Source string `json:"source" url:"source"`
+	// The time the review was originally submitted.
+	SubmittedAt time.Time `json:"submitted_at" url:"submitted_at"`
+	// What the grade applies to.
+	//
+	// Known values: `issue`, `teammate`, `agent`. This list is not exhaustive.
+	Target string `json:"target" url:"target"`
+	// The ID of the teammate being graded, when the target is teammate.
+	TeammateUserID *string `json:"teammate_user_id,omitempty" url:"teammate_user_id,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (q *QaScore) GetAgentID() *string {
+	if q == nil {
+		return nil
+	}
+	return q.AgentID
+}
+
+func (q *QaScore) GetID() string {
+	if q == nil {
+		return ""
+	}
+	return q.ID
+}
+
+func (q *QaScore) GetIssueID() string {
+	if q == nil {
+		return ""
+	}
+	return q.IssueID
+}
+
+func (q *QaScore) GetLevel() *string {
+	if q == nil {
+		return nil
+	}
+	return q.Level
+}
+
+func (q *QaScore) GetMetricID() string {
+	if q == nil {
+		return ""
+	}
+	return q.MetricID
+}
+
+func (q *QaScore) GetMetricName() string {
+	if q == nil {
+		return ""
+	}
+	return q.MetricName
+}
+
+func (q *QaScore) GetOptionID() *string {
+	if q == nil {
+		return nil
+	}
+	return q.OptionID
+}
+
+func (q *QaScore) GetOptionLabel() *string {
+	if q == nil {
+		return nil
+	}
+	return q.OptionLabel
+}
+
+func (q *QaScore) GetOutcome() string {
+	if q == nil {
+		return ""
+	}
+	return q.Outcome
+}
+
+func (q *QaScore) GetReviewID() string {
+	if q == nil {
+		return ""
+	}
+	return q.ReviewID
+}
+
+func (q *QaScore) GetReviewerUserID() string {
+	if q == nil {
+		return ""
+	}
+	return q.ReviewerUserID
+}
+
+func (q *QaScore) GetSource() string {
+	if q == nil {
+		return ""
+	}
+	return q.Source
+}
+
+func (q *QaScore) GetSubmittedAt() time.Time {
+	if q == nil {
+		return time.Time{}
+	}
+	return q.SubmittedAt
+}
+
+func (q *QaScore) GetTarget() string {
+	if q == nil {
+		return ""
+	}
+	return q.Target
+}
+
+func (q *QaScore) GetTeammateUserID() *string {
+	if q == nil {
+		return nil
+	}
+	return q.TeammateUserID
+}
+
+func (q *QaScore) GetExtraProperties() map[string]interface{} {
+	if q == nil {
+		return nil
+	}
+	return q.extraProperties
+}
+
+func (q *QaScore) require(field *big.Int) {
+	next := new(big.Int)
+	if q.explicitFields != nil {
+		next.Set(q.explicitFields)
+	}
+	next.Or(next, field)
+	q.explicitFields = next
+}
+
+// SetAgentID sets the AgentID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (q *QaScore) SetAgentID(agentID *string) {
+	q.AgentID = agentID
+	q.require(qaScoreFieldAgentID)
+}
+
+// SetID sets the ID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (q *QaScore) SetID(id string) {
+	q.ID = id
+	q.require(qaScoreFieldID)
+}
+
+// SetIssueID sets the IssueID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (q *QaScore) SetIssueID(issueID string) {
+	q.IssueID = issueID
+	q.require(qaScoreFieldIssueID)
+}
+
+// SetLevel sets the Level field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (q *QaScore) SetLevel(level *string) {
+	q.Level = level
+	q.require(qaScoreFieldLevel)
+}
+
+// SetMetricID sets the MetricID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (q *QaScore) SetMetricID(metricID string) {
+	q.MetricID = metricID
+	q.require(qaScoreFieldMetricID)
+}
+
+// SetMetricName sets the MetricName field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (q *QaScore) SetMetricName(metricName string) {
+	q.MetricName = metricName
+	q.require(qaScoreFieldMetricName)
+}
+
+// SetOptionID sets the OptionID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (q *QaScore) SetOptionID(optionID *string) {
+	q.OptionID = optionID
+	q.require(qaScoreFieldOptionID)
+}
+
+// SetOptionLabel sets the OptionLabel field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (q *QaScore) SetOptionLabel(optionLabel *string) {
+	q.OptionLabel = optionLabel
+	q.require(qaScoreFieldOptionLabel)
+}
+
+// SetOutcome sets the Outcome field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (q *QaScore) SetOutcome(outcome string) {
+	q.Outcome = outcome
+	q.require(qaScoreFieldOutcome)
+}
+
+// SetReviewID sets the ReviewID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (q *QaScore) SetReviewID(reviewID string) {
+	q.ReviewID = reviewID
+	q.require(qaScoreFieldReviewID)
+}
+
+// SetReviewerUserID sets the ReviewerUserID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (q *QaScore) SetReviewerUserID(reviewerUserID string) {
+	q.ReviewerUserID = reviewerUserID
+	q.require(qaScoreFieldReviewerUserID)
+}
+
+// SetSource sets the Source field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (q *QaScore) SetSource(source string) {
+	q.Source = source
+	q.require(qaScoreFieldSource)
+}
+
+// SetSubmittedAt sets the SubmittedAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (q *QaScore) SetSubmittedAt(submittedAt time.Time) {
+	q.SubmittedAt = submittedAt
+	q.require(qaScoreFieldSubmittedAt)
+}
+
+// SetTarget sets the Target field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (q *QaScore) SetTarget(target string) {
+	q.Target = target
+	q.require(qaScoreFieldTarget)
+}
+
+// SetTeammateUserID sets the TeammateUserID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (q *QaScore) SetTeammateUserID(teammateUserID *string) {
+	q.TeammateUserID = teammateUserID
+	q.require(qaScoreFieldTeammateUserID)
+}
+
+func (q *QaScore) UnmarshalJSON(data []byte) error {
+	type embed QaScore
+	var unmarshaler = struct {
+		embed
+		SubmittedAt *internal.DateTime `json:"submitted_at"`
+	}{
+		embed: embed(*q),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*q = QaScore(unmarshaler.embed)
+	q.SubmittedAt = unmarshaler.SubmittedAt.Time()
+	extraProperties, err := internal.ExtractExtraProperties(data, *q)
+	if err != nil {
+		return err
+	}
+	q.extraProperties = extraProperties
+	q.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (q *QaScore) MarshalJSON() ([]byte, error) {
+	type embed QaScore
+	var marshaler = struct {
+		embed
+		SubmittedAt *internal.DateTime `json:"submitted_at"`
+	}{
+		embed:       embed(*q),
+		SubmittedAt: internal.NewDateTime(q.SubmittedAt),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, q.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (q *QaScore) String() string {
+	if q == nil {
+		return "<nil>"
+	}
+	if len(q.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(q.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(q); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", q)
+}
+
+var (
 	redactMessageResponseBodyFieldData      = big.NewInt(1 << 0)
 	redactMessageResponseBodyFieldRequestID = big.NewInt(1 << 1)
 )
@@ -16164,6 +16727,449 @@ func (r *RouteRedirect) String() string {
 		return value
 	}
 	return fmt.Sprintf("%#v", r)
+}
+
+var (
+	sLARecordFieldAssigneeIDAtBreach = big.NewInt(1 << 0)
+	sLARecordFieldBreachTime         = big.NewInt(1 << 1)
+	sLARecordFieldClockSetting       = big.NewInt(1 << 2)
+	sLARecordFieldCreatedAt          = big.NewInt(1 << 3)
+	sLARecordFieldDeletedAt          = big.NewInt(1 << 4)
+	sLARecordFieldDurationSeconds    = big.NewInt(1 << 5)
+	sLARecordFieldID                 = big.NewInt(1 << 6)
+	sLARecordFieldIssueID            = big.NewInt(1 << 7)
+	sLARecordFieldMessageID          = big.NewInt(1 << 8)
+	sLARecordFieldPolicyID           = big.NewInt(1 << 9)
+	sLARecordFieldPolicyRuleID       = big.NewInt(1 << 10)
+	sLARecordFieldRemainingSeconds   = big.NewInt(1 << 11)
+	sLARecordFieldResolvedTime       = big.NewInt(1 << 12)
+	sLARecordFieldResolvingUserID    = big.NewInt(1 << 13)
+	sLARecordFieldStartTime          = big.NewInt(1 << 14)
+	sLARecordFieldState              = big.NewInt(1 << 15)
+	sLARecordFieldTeamID             = big.NewInt(1 << 16)
+	sLARecordFieldType               = big.NewInt(1 << 17)
+	sLARecordFieldUpdatedAt          = big.NewInt(1 << 18)
+)
+
+// sLARecordNullableFields maps the wire names of SLARecord's nullable fields (required or optional) to their field bits.
+var sLARecordNullableFields = map[string]*big.Int{
+	"assignee_id_at_breach": sLARecordFieldAssigneeIDAtBreach,
+	"breach_time":           sLARecordFieldBreachTime,
+	"deleted_at":            sLARecordFieldDeletedAt,
+	"message_id":            sLARecordFieldMessageID,
+	"policy_id":             sLARecordFieldPolicyID,
+	"policy_rule_id":        sLARecordFieldPolicyRuleID,
+	"remaining_seconds":     sLARecordFieldRemainingSeconds,
+	"resolved_time":         sLARecordFieldResolvedTime,
+	"resolving_user_id":     sLARecordFieldResolvingUserID,
+	"start_time":            sLARecordFieldStartTime,
+	"team_id":               sLARecordFieldTeamID,
+}
+
+type SLARecord struct {
+	// The issue's assignee when the breach was detected.
+	AssigneeIDAtBreach *string `json:"assignee_id_at_breach,omitempty" url:"assignee_id_at_breach,omitempty"`
+	// Active: the projected deadline. Breached: when it breached. Resolved: when it would have breached. Null when paused or canceled.
+	BreachTime *time.Time `json:"breach_time,omitempty" url:"breach_time,omitempty"`
+	// How the clock counts toward the target: calendar (all time), business_hours (support hours only), or business_days (whole support days).
+	ClockSetting string `json:"clock_setting" url:"clock_setting"`
+	// When the SLA was created.
+	CreatedAt time.Time `json:"created_at" url:"created_at"`
+	// When the SLA was deleted, if it was.
+	DeletedAt *time.Time `json:"deleted_at,omitempty" url:"deleted_at,omitempty"`
+	// The target, in seconds as clock_setting counts them. For business_days, each 86400 is one support day, however long.
+	DurationSeconds int64 `json:"duration_seconds" url:"duration_seconds"`
+	// The ID of the SLA.
+	ID string `json:"id" url:"id"`
+	// The ID of the SLA's issue.
+	IssueID string `json:"issue_id" url:"issue_id"`
+	// For next_reply SLAs, the customer message that started the clock.
+	MessageID *string `json:"message_id,omitempty" url:"message_id,omitempty"`
+	// The ID of the SLA policy whose rule created this SLA.
+	PolicyID *string `json:"policy_id,omitempty" url:"policy_id,omitempty"`
+	// The ID of the policy rule that created this SLA.
+	PolicyRuleID *string `json:"policy_rule_id,omitempty" url:"policy_rule_id,omitempty"`
+	// Paused: seconds left as clock_setting counts them, frozen while paused. Null in every other state, and for business_days.
+	RemainingSeconds *int64 `json:"remaining_seconds,omitempty" url:"remaining_seconds,omitempty"`
+	// When the tracked action happened.
+	ResolvedTime *time.Time `json:"resolved_time,omitempty" url:"resolved_time,omitempty"`
+	// The user who resolved the SLA. Null when a contact or automation resolved it.
+	ResolvingUserID *string `json:"resolving_user_id,omitempty" url:"resolving_user_id,omitempty"`
+	// When the clock started.
+	StartTime *time.Time `json:"start_time,omitempty" url:"start_time,omitempty"`
+	// The SLA state: active, paused, breached, resolved, or canceled.
+	State string `json:"state" url:"state"`
+	// The ID of the team, for team SLAs. Null for issue SLAs.
+	TeamID *string `json:"team_id,omitempty" url:"team_id,omitempty"`
+	// The SLA type: first_response, next_reply, resolution, or follow_up.
+	Type string `json:"type" url:"type"`
+	// When the SLA last changed.
+	UpdatedAt time.Time `json:"updated_at" url:"updated_at"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (s *SLARecord) GetAssigneeIDAtBreach() *string {
+	if s == nil {
+		return nil
+	}
+	return s.AssigneeIDAtBreach
+}
+
+func (s *SLARecord) GetBreachTime() *time.Time {
+	if s == nil {
+		return nil
+	}
+	return s.BreachTime
+}
+
+func (s *SLARecord) GetClockSetting() string {
+	if s == nil {
+		return ""
+	}
+	return s.ClockSetting
+}
+
+func (s *SLARecord) GetCreatedAt() time.Time {
+	if s == nil {
+		return time.Time{}
+	}
+	return s.CreatedAt
+}
+
+func (s *SLARecord) GetDeletedAt() *time.Time {
+	if s == nil {
+		return nil
+	}
+	return s.DeletedAt
+}
+
+func (s *SLARecord) GetDurationSeconds() int64 {
+	if s == nil {
+		return 0
+	}
+	return s.DurationSeconds
+}
+
+func (s *SLARecord) GetID() string {
+	if s == nil {
+		return ""
+	}
+	return s.ID
+}
+
+func (s *SLARecord) GetIssueID() string {
+	if s == nil {
+		return ""
+	}
+	return s.IssueID
+}
+
+func (s *SLARecord) GetMessageID() *string {
+	if s == nil {
+		return nil
+	}
+	return s.MessageID
+}
+
+func (s *SLARecord) GetPolicyID() *string {
+	if s == nil {
+		return nil
+	}
+	return s.PolicyID
+}
+
+func (s *SLARecord) GetPolicyRuleID() *string {
+	if s == nil {
+		return nil
+	}
+	return s.PolicyRuleID
+}
+
+func (s *SLARecord) GetRemainingSeconds() *int64 {
+	if s == nil {
+		return nil
+	}
+	return s.RemainingSeconds
+}
+
+func (s *SLARecord) GetResolvedTime() *time.Time {
+	if s == nil {
+		return nil
+	}
+	return s.ResolvedTime
+}
+
+func (s *SLARecord) GetResolvingUserID() *string {
+	if s == nil {
+		return nil
+	}
+	return s.ResolvingUserID
+}
+
+func (s *SLARecord) GetStartTime() *time.Time {
+	if s == nil {
+		return nil
+	}
+	return s.StartTime
+}
+
+func (s *SLARecord) GetState() string {
+	if s == nil {
+		return ""
+	}
+	return s.State
+}
+
+func (s *SLARecord) GetTeamID() *string {
+	if s == nil {
+		return nil
+	}
+	return s.TeamID
+}
+
+func (s *SLARecord) GetType() string {
+	if s == nil {
+		return ""
+	}
+	return s.Type
+}
+
+func (s *SLARecord) GetUpdatedAt() time.Time {
+	if s == nil {
+		return time.Time{}
+	}
+	return s.UpdatedAt
+}
+
+func (s *SLARecord) GetExtraProperties() map[string]interface{} {
+	if s == nil {
+		return nil
+	}
+	return s.extraProperties
+}
+
+func (s *SLARecord) require(field *big.Int) {
+	next := new(big.Int)
+	if s.explicitFields != nil {
+		next.Set(s.explicitFields)
+	}
+	next.Or(next, field)
+	s.explicitFields = next
+}
+
+// SetAssigneeIDAtBreach sets the AssigneeIDAtBreach field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SLARecord) SetAssigneeIDAtBreach(assigneeIDAtBreach *string) {
+	s.AssigneeIDAtBreach = assigneeIDAtBreach
+	s.require(sLARecordFieldAssigneeIDAtBreach)
+}
+
+// SetBreachTime sets the BreachTime field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SLARecord) SetBreachTime(breachTime *time.Time) {
+	s.BreachTime = breachTime
+	s.require(sLARecordFieldBreachTime)
+}
+
+// SetClockSetting sets the ClockSetting field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SLARecord) SetClockSetting(clockSetting string) {
+	s.ClockSetting = clockSetting
+	s.require(sLARecordFieldClockSetting)
+}
+
+// SetCreatedAt sets the CreatedAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SLARecord) SetCreatedAt(createdAt time.Time) {
+	s.CreatedAt = createdAt
+	s.require(sLARecordFieldCreatedAt)
+}
+
+// SetDeletedAt sets the DeletedAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SLARecord) SetDeletedAt(deletedAt *time.Time) {
+	s.DeletedAt = deletedAt
+	s.require(sLARecordFieldDeletedAt)
+}
+
+// SetDurationSeconds sets the DurationSeconds field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SLARecord) SetDurationSeconds(durationSeconds int64) {
+	s.DurationSeconds = durationSeconds
+	s.require(sLARecordFieldDurationSeconds)
+}
+
+// SetID sets the ID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SLARecord) SetID(id string) {
+	s.ID = id
+	s.require(sLARecordFieldID)
+}
+
+// SetIssueID sets the IssueID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SLARecord) SetIssueID(issueID string) {
+	s.IssueID = issueID
+	s.require(sLARecordFieldIssueID)
+}
+
+// SetMessageID sets the MessageID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SLARecord) SetMessageID(messageID *string) {
+	s.MessageID = messageID
+	s.require(sLARecordFieldMessageID)
+}
+
+// SetPolicyID sets the PolicyID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SLARecord) SetPolicyID(policyID *string) {
+	s.PolicyID = policyID
+	s.require(sLARecordFieldPolicyID)
+}
+
+// SetPolicyRuleID sets the PolicyRuleID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SLARecord) SetPolicyRuleID(policyRuleID *string) {
+	s.PolicyRuleID = policyRuleID
+	s.require(sLARecordFieldPolicyRuleID)
+}
+
+// SetRemainingSeconds sets the RemainingSeconds field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SLARecord) SetRemainingSeconds(remainingSeconds *int64) {
+	s.RemainingSeconds = remainingSeconds
+	s.require(sLARecordFieldRemainingSeconds)
+}
+
+// SetResolvedTime sets the ResolvedTime field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SLARecord) SetResolvedTime(resolvedTime *time.Time) {
+	s.ResolvedTime = resolvedTime
+	s.require(sLARecordFieldResolvedTime)
+}
+
+// SetResolvingUserID sets the ResolvingUserID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SLARecord) SetResolvingUserID(resolvingUserID *string) {
+	s.ResolvingUserID = resolvingUserID
+	s.require(sLARecordFieldResolvingUserID)
+}
+
+// SetStartTime sets the StartTime field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SLARecord) SetStartTime(startTime *time.Time) {
+	s.StartTime = startTime
+	s.require(sLARecordFieldStartTime)
+}
+
+// SetState sets the State field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SLARecord) SetState(state string) {
+	s.State = state
+	s.require(sLARecordFieldState)
+}
+
+// SetTeamID sets the TeamID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SLARecord) SetTeamID(teamID *string) {
+	s.TeamID = teamID
+	s.require(sLARecordFieldTeamID)
+}
+
+// SetType sets the Type field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SLARecord) SetType(type_ string) {
+	s.Type = type_
+	s.require(sLARecordFieldType)
+}
+
+// SetUpdatedAt sets the UpdatedAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SLARecord) SetUpdatedAt(updatedAt time.Time) {
+	s.UpdatedAt = updatedAt
+	s.require(sLARecordFieldUpdatedAt)
+}
+
+func (s *SLARecord) UnmarshalJSON(data []byte) error {
+	type embed SLARecord
+	var unmarshaler = struct {
+		embed
+		BreachTime   *internal.DateTime `json:"breach_time,omitempty"`
+		CreatedAt    *internal.DateTime `json:"created_at"`
+		DeletedAt    *internal.DateTime `json:"deleted_at,omitempty"`
+		ResolvedTime *internal.DateTime `json:"resolved_time,omitempty"`
+		StartTime    *internal.DateTime `json:"start_time,omitempty"`
+		UpdatedAt    *internal.DateTime `json:"updated_at"`
+	}{
+		embed: embed(*s),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*s = SLARecord(unmarshaler.embed)
+	s.BreachTime = unmarshaler.BreachTime.TimePtr()
+	s.CreatedAt = unmarshaler.CreatedAt.Time()
+	s.DeletedAt = unmarshaler.DeletedAt.TimePtr()
+	s.ResolvedTime = unmarshaler.ResolvedTime.TimePtr()
+	s.StartTime = unmarshaler.StartTime.TimePtr()
+	s.UpdatedAt = unmarshaler.UpdatedAt.Time()
+	extraProperties, err := internal.ExtractExtraProperties(data, *s)
+	if err != nil {
+		return err
+	}
+	s.extraProperties = extraProperties
+	presentFields, err := internal.ExplicitFieldsFromJSON(data, sLARecordNullableFields)
+	if err != nil {
+		return err
+	}
+	if presentFields != nil {
+		s.require(presentFields)
+	}
+	s.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (s *SLARecord) MarshalJSON() ([]byte, error) {
+	type embed SLARecord
+	var marshaler = struct {
+		embed
+		BreachTime   *internal.DateTime `json:"breach_time,omitempty"`
+		CreatedAt    *internal.DateTime `json:"created_at"`
+		DeletedAt    *internal.DateTime `json:"deleted_at,omitempty"`
+		ResolvedTime *internal.DateTime `json:"resolved_time,omitempty"`
+		StartTime    *internal.DateTime `json:"start_time,omitempty"`
+		UpdatedAt    *internal.DateTime `json:"updated_at"`
+	}{
+		embed:        embed(*s),
+		BreachTime:   internal.NewOptionalDateTime(s.BreachTime),
+		CreatedAt:    internal.NewDateTime(s.CreatedAt),
+		DeletedAt:    internal.NewOptionalDateTime(s.DeletedAt),
+		ResolvedTime: internal.NewOptionalDateTime(s.ResolvedTime),
+		StartTime:    internal.NewOptionalDateTime(s.StartTime),
+		UpdatedAt:    internal.NewDateTime(s.UpdatedAt),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, s.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (s *SLARecord) String() string {
+	if s == nil {
+		return "<nil>"
+	}
+	if len(s.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(s.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(s); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", s)
 }
 
 var (
