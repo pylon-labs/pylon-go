@@ -11,6 +11,7 @@ import (
 	internal "github.com/pylon-labs/pylon-go/internal"
 	followers "github.com/pylon-labs/pylon-go/issues/followers"
 	client "github.com/pylon-labs/pylon-go/issues/messages/client"
+	slas "github.com/pylon-labs/pylon-go/issues/slas"
 	surveyresponses "github.com/pylon-labs/pylon-go/issues/surveyresponses"
 	threads "github.com/pylon-labs/pylon-go/issues/threads"
 	voicecalls "github.com/pylon-labs/pylon-go/issues/voicecalls"
@@ -21,6 +22,7 @@ type Client struct {
 	WithRawResponse *RawClient
 	Followers       *followers.Client
 	Messages        *client.Client
+	Slas            *slas.Client
 	SurveyResponses *surveyresponses.Client
 	Threads         *threads.Client
 	VoiceCalls      *voicecalls.Client
@@ -34,6 +36,7 @@ func NewClient(options *core.RequestOptions) *Client {
 	return &Client{
 		Followers:       followers.NewClient(options),
 		Messages:        client.NewClient(options),
+		Slas:            slas.NewClient(options),
 		SurveyResponses: surveyresponses.NewClient(options),
 		Threads:         threads.NewClient(options),
 		VoiceCalls:      voicecalls.NewClient(options),

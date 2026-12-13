@@ -35,7 +35,7 @@ type AccountsActivitiesCreateRequest struct {
 	LinkText *string `json:"link_text,omitempty" url:"-"`
 	// The slug of the activity to create.
 	Slug string `json:"slug" url:"-"`
-	// Optional user ID of the actor of the activity.
+	// Optional user ID of the actor of the activity. A token that acts as a non-admin teammate may only use that teammate's own ID.
 	UserID *string `json:"user_id,omitempty" url:"-"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted

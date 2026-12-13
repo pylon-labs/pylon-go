@@ -196,7 +196,7 @@ type IssuesCreateRequest struct {
 	Title string `json:"title" url:"-"`
 	// Set to "ticket" to create the issue as a ticket. Issues with destination "slack" are otherwise created as conversations so that new top-level channel messages can be grouped into them; all other issues are created as tickets.
 	Type *CreateIssueRequestType `json:"type,omitempty" url:"-"`
-	// The internal Pylon user to attribute the first message to. This does not assign the user as the requester. Only one of user_id or contact_id can be provided. If neither is set, the API token's user is used.
+	// The internal Pylon user to attribute the first message to. This does not assign the user as the requester. Only one of user_id or contact_id can be provided. If neither is set, the API token's user is used. A token that acts as a non-admin teammate may only use that teammate's own ID.
 	UserID *string `json:"user_id,omitempty" url:"-"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
@@ -465,17 +465,20 @@ func (i *IssuesCreateAiResponseRequest) MarshalJSON() ([]byte, error) {
 }
 
 var (
-	issuesCreateDraftReplyRequestFieldIssueID   = big.NewInt(1 << 0)
-	issuesCreateDraftReplyRequestFieldBccEmails = big.NewInt(1 << 1)
-	issuesCreateDraftReplyRequestFieldBodyHTML  = big.NewInt(1 << 2)
-	issuesCreateDraftReplyRequestFieldCcEmails  = big.NewInt(1 << 3)
-	issuesCreateDraftReplyRequestFieldToEmails  = big.NewInt(1 << 4)
-	issuesCreateDraftReplyRequestFieldUserID    = big.NewInt(1 << 5)
+	issuesCreateDraftReplyRequestFieldIssueID        = big.NewInt(1 << 0)
+	issuesCreateDraftReplyRequestFieldAttachmentURLs = big.NewInt(1 << 1)
+	issuesCreateDraftReplyRequestFieldBccEmails      = big.NewInt(1 << 2)
+	issuesCreateDraftReplyRequestFieldBodyHTML       = big.NewInt(1 << 3)
+	issuesCreateDraftReplyRequestFieldCcEmails       = big.NewInt(1 << 4)
+	issuesCreateDraftReplyRequestFieldToEmails       = big.NewInt(1 << 5)
+	issuesCreateDraftReplyRequestFieldUserID         = big.NewInt(1 << 6)
 )
 
 type IssuesCreateDraftReplyRequest struct {
 	// The ID of the issue.
 	IssueID string `json:"-" url:"-"`
+	// URLs of up to 50 files to attach to this draft reply. On update, this replaces the attachment list. Omit it or pass an empty list to clear the attachments.
+	AttachmentURLs []string `json:"attachment_urls,omitempty" url:"-"`
 	// The draft's BCC recipients. See to_emails.
 	BccEmails []string `json:"bcc_emails,omitempty" url:"-"`
 	// The draft body in HTML.
@@ -484,7 +487,7 @@ type IssuesCreateDraftReplyRequest struct {
 	CcEmails []string `json:"cc_emails,omitempty" url:"-"`
 	// The draft's To recipients. If any of to_emails, cc_emails, or bcc_emails is provided, the draft uses exactly those lists and an omitted list is saved empty; omit all three to use the composer's default recipients.
 	ToEmails []string `json:"to_emails,omitempty" url:"-"`
-	// The active Pylon user who should own and see the draft. Defaults to the API-token user when it is a human Pylon user; required for unlinked or service API tokens.
+	// The active Pylon user who should own and see the draft. Defaults to the API-token user when it is a human Pylon user; required for unlinked or service API tokens. A token that acts as a non-admin teammate may only use that teammate's own ID.
 	UserID *string `json:"user_id,omitempty" url:"-"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
@@ -505,6 +508,13 @@ func (i *IssuesCreateDraftReplyRequest) require(field *big.Int) {
 func (i *IssuesCreateDraftReplyRequest) SetIssueID(issueID string) {
 	i.IssueID = issueID
 	i.require(issuesCreateDraftReplyRequestFieldIssueID)
+}
+
+// SetAttachmentURLs sets the AttachmentURLs field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *IssuesCreateDraftReplyRequest) SetAttachmentURLs(attachmentURLs []string) {
+	i.AttachmentURLs = attachmentURLs
+	i.require(issuesCreateDraftReplyRequestFieldAttachmentURLs)
 }
 
 // SetBccEmails sets the BccEmails field and marks it as non-optional;
@@ -588,7 +598,7 @@ type IssuesCreateNoteRequest struct {
 	ThreadID *string `json:"thread_id,omitempty" url:"-"`
 	// Optional name for a new Pylon-only internal thread. Used only when neither thread_id nor message_id is provided and no Slack-backed internal thread exists.
 	ThreadName *string `json:"thread_name,omitempty" url:"-"`
-	// Optional user ID to post the message as. If not provided, the API token user will be used.
+	// Optional user ID to post the message as. If not provided, the API token user will be used. A token that acts as a non-admin teammate may only use that teammate's own ID.
 	UserID *string `json:"user_id,omitempty" url:"-"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
@@ -1096,7 +1106,7 @@ type IssuesReplyRequest struct {
 	EmailInfo    *CreateIssueReplyEmailInfo `json:"email_info,omitempty" url:"-"`
 	// The top-level Pylon message ID to reply to, from the `id` field returned by GET /issues/{id}/messages. The message must belong to the issue in the request path and must be customer-visible, not an internal note. This selects the external conversation or thread where the reply is delivered. For email, it also sets the In-Reply-To and References chain. Do not use a provider-specific message ID or email_info.message_id.
 	MessageID string `json:"message_id" url:"-"`
-	// Optional user ID to post the message as. Only one of user_id or contact_id can be provided.
+	// Optional user ID to post the message as. Only one of user_id or contact_id can be provided. A token that acts as a non-admin teammate may only use that teammate's own ID.
 	UserID *string `json:"user_id,omitempty" url:"-"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
