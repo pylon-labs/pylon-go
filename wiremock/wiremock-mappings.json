@@ -3040,6 +3040,38 @@
       }
     },
     {
+      "id": "7c16ea6b-88cc-41da-a293-d762fc441638",
+      "name": "list - default",
+      "request": {
+        "urlPathTemplate": "/slas",
+        "method": "GET",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"data\": [\n    {\n      \"assignee_id_at_breach\": \"assignee_id_at_breach\",\n      \"breach_time\": \"2024-01-15T09:30:00Z\",\n      \"clock_setting\": \"clock_setting\",\n      \"created_at\": \"2024-01-15T09:30:00Z\",\n      \"deleted_at\": \"2024-01-15T09:30:00Z\",\n      \"duration_seconds\": 1000000,\n      \"id\": \"id\",\n      \"issue_id\": \"issue_id\",\n      \"message_id\": \"message_id\",\n      \"policy_id\": \"policy_id\",\n      \"policy_rule_id\": \"policy_rule_id\",\n      \"remaining_seconds\": 1000000,\n      \"resolved_time\": \"2024-01-15T09:30:00Z\",\n      \"resolving_user_id\": \"resolving_user_id\",\n      \"start_time\": \"2024-01-15T09:30:00Z\",\n      \"state\": \"state\",\n      \"team_id\": \"team_id\",\n      \"type\": \"type\",\n      \"updated_at\": \"2024-01-15T09:30:00Z\"\n    }\n  ],\n  \"next_updated_after\": \"2024-01-15T09:30:00Z\",\n  \"pagination\": {\n    \"cursor\": \"cursor\",\n    \"has_next_page\": true\n  },\n  \"request_id\": \"request_id\"\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "7c16ea6b-88cc-41da-a293-d762fc441638",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      },
+      "postServeActions": []
+    },
+    {
       "id": "030ee6f1-9b95-4491-8649-4429740ae425",
       "name": "Get all surveys - default",
       "request": {
@@ -5181,6 +5213,42 @@
       }
     },
     {
+      "id": "88b7e2c9-06dd-448a-a15a-cdb0f6080ebb",
+      "name": "list - default",
+      "request": {
+        "urlPathTemplate": "/issues/{issue_id}/slas",
+        "method": "GET",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          }
+        },
+        "pathParameters": {
+          "issue_id": {
+            "equalTo": "id"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"data\": [\n    {\n      \"assignee_id_at_breach\": \"assignee_id_at_breach\",\n      \"breach_time\": \"2024-01-15T09:30:00Z\",\n      \"clock_setting\": \"clock_setting\",\n      \"created_at\": \"2024-01-15T09:30:00Z\",\n      \"deleted_at\": \"2024-01-15T09:30:00Z\",\n      \"duration_seconds\": 1000000,\n      \"id\": \"id\",\n      \"issue_id\": \"issue_id\",\n      \"message_id\": \"message_id\",\n      \"policy_id\": \"policy_id\",\n      \"policy_rule_id\": \"policy_rule_id\",\n      \"remaining_seconds\": 1000000,\n      \"resolved_time\": \"2024-01-15T09:30:00Z\",\n      \"resolving_user_id\": \"resolving_user_id\",\n      \"start_time\": \"2024-01-15T09:30:00Z\",\n      \"state\": \"state\",\n      \"team_id\": \"team_id\",\n      \"type\": \"type\",\n      \"updated_at\": \"2024-01-15T09:30:00Z\"\n    }\n  ],\n  \"request_id\": \"request_id\"\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "88b7e2c9-06dd-448a-a15a-cdb0f6080ebb",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
       "id": "4dda6ecc-0f4c-488f-95e4-d78dbd0a5728",
       "name": "Get survey responses for an issue - default",
       "request": {
@@ -6051,6 +6119,38 @@
       }
     },
     {
+      "id": "8b7780fc-13c6-4fd5-8358-0ad92393630d",
+      "name": "Get submitted Human QA scores - default",
+      "request": {
+        "urlPathTemplate": "/qa/scores",
+        "method": "GET",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"data\": [\n    {\n      \"agent_id\": \"agent_id\",\n      \"id\": \"id\",\n      \"issue_id\": \"issue_id\",\n      \"level\": \"level\",\n      \"metric_id\": \"metric_id\",\n      \"metric_name\": \"metric_name\",\n      \"option_id\": \"option_id\",\n      \"option_label\": \"option_label\",\n      \"outcome\": \"outcome\",\n      \"review_id\": \"review_id\",\n      \"reviewer_user_id\": \"reviewer_user_id\",\n      \"source\": \"source\",\n      \"submitted_at\": \"2024-01-15T09:30:00Z\",\n      \"target\": \"target\",\n      \"teammate_user_id\": \"teammate_user_id\"\n    }\n  ],\n  \"pagination\": {\n    \"cursor\": \"cursor\",\n    \"has_next_page\": true\n  },\n  \"request_id\": \"request_id\"\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "8b7780fc-13c6-4fd5-8358-0ad92393630d",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      },
+      "postServeActions": []
+    },
+    {
       "id": "a3366c68-a724-4857-bf0d-d64feb068a3a",
       "name": "Get survey responses for a survey - default",
       "request": {
@@ -6274,6 +6374,6 @@
     }
   ],
   "meta": {
-    "total": 179
+    "total": 182
   }
 }

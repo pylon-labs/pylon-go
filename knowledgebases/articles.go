@@ -28,7 +28,7 @@ var (
 type KnowledgeBasesArticlesCreateRequest struct {
 	// The ID of the knowledge base the article is being added to.
 	KnowledgeBaseID string `json:"-" url:"-"`
-	// The ID of the user attributed as the author of the article.
+	// The ID of the user attributed as the author of the article. A token that acts as a non-admin teammate may only use that teammate's own ID.
 	AuthorUserID string `json:"author_user_id" url:"-"`
 	// The HTML body of the article. Required unless body_markdown is set.
 	BodyHTML *string `json:"body_html,omitempty" url:"-"`
