@@ -37,7 +37,7 @@ func NewClient(options *core.RequestOptions) *Client {
 
 // Returns all collections for the specified knowledge base.
 //
-// **Rate limit:** 120 requests per minute
+// **Rate limit:** 240 requests per minute
 //
 // Example:
 //
@@ -66,7 +66,7 @@ func (c *Client) List(
 
 // Creates a new collection within a knowledge base.
 //
-// **Rate limit:** 30 requests per minute
+// **Rate limit:** 45 requests per minute
 //
 // Example:
 //
@@ -96,7 +96,7 @@ func (c *Client) Create(
 
 // Returns a single collection by ID within the specified knowledge base.
 //
-// **Rate limit:** 120 requests per minute
+// **Rate limit:** 240 requests per minute
 //
 // Example:
 //
@@ -156,7 +156,7 @@ func (c *Client) Delete(
 
 // Updates an existing collection. Only provided fields are modified.
 //
-// **Rate limit:** 30 requests per minute
+// **Rate limit:** 45 requests per minute
 //
 // Example:
 //

@@ -323,6 +323,44 @@ func (k *KnowledgeBasesArticlesListRequest) SetMedia(media *ListArticlesRequestM
 }
 
 var (
+	knowledgeBasesArticlesPublishTranslationsRequestFieldKnowledgeBaseID = big.NewInt(1 << 0)
+	knowledgeBasesArticlesPublishTranslationsRequestFieldArticleID       = big.NewInt(1 << 1)
+)
+
+type KnowledgeBasesArticlesPublishTranslationsRequest struct {
+	// The ID of the knowledge base.
+	KnowledgeBaseID string `json:"-" url:"-"`
+	// The ID of the article.
+	ArticleID string `json:"-" url:"-"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (k *KnowledgeBasesArticlesPublishTranslationsRequest) require(field *big.Int) {
+	next := new(big.Int)
+	if k.explicitFields != nil {
+		next.Set(k.explicitFields)
+	}
+	next.Or(next, field)
+	k.explicitFields = next
+}
+
+// SetKnowledgeBaseID sets the KnowledgeBaseID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KnowledgeBasesArticlesPublishTranslationsRequest) SetKnowledgeBaseID(knowledgeBaseID string) {
+	k.KnowledgeBaseID = knowledgeBaseID
+	k.require(knowledgeBasesArticlesPublishTranslationsRequestFieldKnowledgeBaseID)
+}
+
+// SetArticleID sets the ArticleID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KnowledgeBasesArticlesPublishTranslationsRequest) SetArticleID(articleID string) {
+	k.ArticleID = articleID
+	k.require(knowledgeBasesArticlesPublishTranslationsRequestFieldArticleID)
+}
+
+var (
 	knowledgeBasesArticlesRequestReviewRequestFieldKnowledgeBaseID = big.NewInt(1 << 0)
 	knowledgeBasesArticlesRequestReviewRequestFieldArticleID       = big.NewInt(1 << 1)
 	knowledgeBasesArticlesRequestReviewRequestFieldRequestAiReview = big.NewInt(1 << 2)

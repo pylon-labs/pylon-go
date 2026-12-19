@@ -169,7 +169,7 @@ func (c *Client) Create(
 //
 // Set `field` to the custom field's slug.
 //
-// **Rate limit:** 120 requests per minute
+// **Rate limit:** 240 requests per minute
 //
 // Example:
 //
@@ -196,7 +196,7 @@ func (c *Client) Search(
 
 // Returns a single task by ID.
 //
-// **Rate limit:** 300 requests per minute
+// **Rate limit:** 600 requests per minute
 //
 // Example:
 //

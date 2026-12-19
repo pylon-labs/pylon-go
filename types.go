@@ -3326,6 +3326,212 @@ func (c *CreateCustomFieldSelectOptionResponseBody) String() string {
 }
 
 var (
+	createIssueDraftResponseBodyFieldData      = big.NewInt(1 << 0)
+	createIssueDraftResponseBodyFieldRequestID = big.NewInt(1 << 1)
+)
+
+type CreateIssueDraftResponseBody struct {
+	Data      *CreateIssueDraftResponseData `json:"data" url:"data"`
+	RequestID string                        `json:"request_id" url:"request_id"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *CreateIssueDraftResponseBody) GetData() *CreateIssueDraftResponseData {
+	if c == nil {
+		return nil
+	}
+	return c.Data
+}
+
+func (c *CreateIssueDraftResponseBody) GetRequestID() string {
+	if c == nil {
+		return ""
+	}
+	return c.RequestID
+}
+
+func (c *CreateIssueDraftResponseBody) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *CreateIssueDraftResponseBody) require(field *big.Int) {
+	next := new(big.Int)
+	if c.explicitFields != nil {
+		next.Set(c.explicitFields)
+	}
+	next.Or(next, field)
+	c.explicitFields = next
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreateIssueDraftResponseBody) SetData(data *CreateIssueDraftResponseData) {
+	c.Data = data
+	c.require(createIssueDraftResponseBodyFieldData)
+}
+
+// SetRequestID sets the RequestID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreateIssueDraftResponseBody) SetRequestID(requestID string) {
+	c.RequestID = requestID
+	c.require(createIssueDraftResponseBodyFieldRequestID)
+}
+
+func (c *CreateIssueDraftResponseBody) UnmarshalJSON(data []byte) error {
+	type unmarshaler CreateIssueDraftResponseBody
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*c = CreateIssueDraftResponseBody(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *CreateIssueDraftResponseBody) MarshalJSON() ([]byte, error) {
+	type embed CreateIssueDraftResponseBody
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *CreateIssueDraftResponseBody) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
+	createIssueDraftResponseDataFieldID   = big.NewInt(1 << 0)
+	createIssueDraftResponseDataFieldLink = big.NewInt(1 << 1)
+)
+
+type CreateIssueDraftResponseData struct {
+	// The draft ID.
+	ID string `json:"id" url:"id"`
+	// Opens this draft in Create Issue for its owner.
+	Link string `json:"link" url:"link"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *CreateIssueDraftResponseData) GetID() string {
+	if c == nil {
+		return ""
+	}
+	return c.ID
+}
+
+func (c *CreateIssueDraftResponseData) GetLink() string {
+	if c == nil {
+		return ""
+	}
+	return c.Link
+}
+
+func (c *CreateIssueDraftResponseData) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *CreateIssueDraftResponseData) require(field *big.Int) {
+	next := new(big.Int)
+	if c.explicitFields != nil {
+		next.Set(c.explicitFields)
+	}
+	next.Or(next, field)
+	c.explicitFields = next
+}
+
+// SetID sets the ID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreateIssueDraftResponseData) SetID(id string) {
+	c.ID = id
+	c.require(createIssueDraftResponseDataFieldID)
+}
+
+// SetLink sets the Link field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreateIssueDraftResponseData) SetLink(link string) {
+	c.Link = link
+	c.require(createIssueDraftResponseDataFieldLink)
+}
+
+func (c *CreateIssueDraftResponseData) UnmarshalJSON(data []byte) error {
+	type unmarshaler CreateIssueDraftResponseData
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*c = CreateIssueDraftResponseData(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *CreateIssueDraftResponseData) MarshalJSON() ([]byte, error) {
+	type embed CreateIssueDraftResponseData
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *CreateIssueDraftResponseData) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
 	createIssueThreadResponseBodyFieldData      = big.NewInt(1 << 0)
 	createIssueThreadResponseBodyFieldRequestID = big.NewInt(1 << 1)
 )
@@ -6379,6 +6585,8 @@ var (
 	externalIssueFieldLink       = big.NewInt(1 << 2)
 	externalIssueFieldSource     = big.NewInt(1 << 3)
 	externalIssueFieldState      = big.NewInt(1 << 4)
+	externalIssueFieldStateLabel = big.NewInt(1 << 5)
+	externalIssueFieldTitle      = big.NewInt(1 << 6)
 )
 
 type ExternalIssue struct {
@@ -6398,6 +6606,10 @@ type ExternalIssue struct {
 	//
 	// Known values: `open`, `closed`, `canceled`. This list is not exhaustive.
 	State *string `json:"state,omitempty" url:"state,omitempty"`
+	// The workflow status label of the external issue, such as "In Progress" or "In Review", when synced from the source.
+	StateLabel *string `json:"state_label,omitempty" url:"state_label,omitempty"`
+	// The title of the external issue, when synced from the source.
+	Title *string `json:"title,omitempty" url:"title,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -6439,6 +6651,20 @@ func (e *ExternalIssue) GetState() *string {
 		return nil
 	}
 	return e.State
+}
+
+func (e *ExternalIssue) GetStateLabel() *string {
+	if e == nil {
+		return nil
+	}
+	return e.StateLabel
+}
+
+func (e *ExternalIssue) GetTitle() *string {
+	if e == nil {
+		return nil
+	}
+	return e.Title
 }
 
 func (e *ExternalIssue) GetExtraProperties() map[string]interface{} {
@@ -6490,6 +6716,20 @@ func (e *ExternalIssue) SetSource(source string) {
 func (e *ExternalIssue) SetState(state *string) {
 	e.State = state
 	e.require(externalIssueFieldState)
+}
+
+// SetStateLabel sets the StateLabel field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (e *ExternalIssue) SetStateLabel(stateLabel *string) {
+	e.StateLabel = stateLabel
+	e.require(externalIssueFieldStateLabel)
+}
+
+// SetTitle sets the Title field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (e *ExternalIssue) SetTitle(title *string) {
+	e.Title = title
+	e.require(externalIssueFieldTitle)
 }
 
 func (e *ExternalIssue) UnmarshalJSON(data []byte) error {
@@ -9004,6 +9244,125 @@ func (g *GetKnowledgeBaseThemeResponseBody) MarshalJSON() ([]byte, error) {
 }
 
 func (g *GetKnowledgeBaseThemeResponseBody) String() string {
+	if g == nil {
+		return "<nil>"
+	}
+	if len(g.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(g.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(g); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", g)
+}
+
+var (
+	getQaGradesResponseBodyFieldData       = big.NewInt(1 << 0)
+	getQaGradesResponseBodyFieldPagination = big.NewInt(1 << 1)
+	getQaGradesResponseBodyFieldRequestID  = big.NewInt(1 << 2)
+)
+
+type GetQaGradesResponseBody struct {
+	// One row per submitted reviewer and metric, or one per metric on unreviewed scorecards.
+	Data       []*QaGrade  `json:"data" url:"data"`
+	Pagination *Pagination `json:"pagination,omitempty" url:"pagination,omitempty"`
+	RequestID  string      `json:"request_id" url:"request_id"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (g *GetQaGradesResponseBody) GetData() []*QaGrade {
+	if g == nil {
+		return nil
+	}
+	return g.Data
+}
+
+func (g *GetQaGradesResponseBody) GetPagination() *Pagination {
+	if g == nil {
+		return nil
+	}
+	return g.Pagination
+}
+
+func (g *GetQaGradesResponseBody) GetRequestID() string {
+	if g == nil {
+		return ""
+	}
+	return g.RequestID
+}
+
+func (g *GetQaGradesResponseBody) GetExtraProperties() map[string]interface{} {
+	if g == nil {
+		return nil
+	}
+	return g.extraProperties
+}
+
+func (g *GetQaGradesResponseBody) require(field *big.Int) {
+	next := new(big.Int)
+	if g.explicitFields != nil {
+		next.Set(g.explicitFields)
+	}
+	next.Or(next, field)
+	g.explicitFields = next
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetQaGradesResponseBody) SetData(data []*QaGrade) {
+	g.Data = data
+	g.require(getQaGradesResponseBodyFieldData)
+}
+
+// SetPagination sets the Pagination field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetQaGradesResponseBody) SetPagination(pagination *Pagination) {
+	g.Pagination = pagination
+	g.require(getQaGradesResponseBodyFieldPagination)
+}
+
+// SetRequestID sets the RequestID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetQaGradesResponseBody) SetRequestID(requestID string) {
+	g.RequestID = requestID
+	g.require(getQaGradesResponseBodyFieldRequestID)
+}
+
+func (g *GetQaGradesResponseBody) UnmarshalJSON(data []byte) error {
+	type unmarshaler GetQaGradesResponseBody
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*g = GetQaGradesResponseBody(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *g)
+	if err != nil {
+		return err
+	}
+	g.extraProperties = extraProperties
+	g.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (g *GetQaGradesResponseBody) MarshalJSON() ([]byte, error) {
+	type embed GetQaGradesResponseBody
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*g),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, g.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (g *GetQaGradesResponseBody) String() string {
 	if g == nil {
 		return "<nil>"
 	}
@@ -15175,6 +15534,7 @@ func (m *MiniAccount) String() string {
 var (
 	miniContactFieldEmail = big.NewInt(1 << 0)
 	miniContactFieldID    = big.NewInt(1 << 1)
+	miniContactFieldName  = big.NewInt(1 << 2)
 )
 
 type MiniContact struct {
@@ -15182,6 +15542,8 @@ type MiniContact struct {
 	Email *string `json:"email,omitempty" url:"email,omitempty"`
 	// The ID of the contact.
 	ID string `json:"id" url:"id"`
+	// The display name of the contact.
+	Name *string `json:"name,omitempty" url:"name,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -15202,6 +15564,13 @@ func (m *MiniContact) GetID() string {
 		return ""
 	}
 	return m.ID
+}
+
+func (m *MiniContact) GetName() *string {
+	if m == nil {
+		return nil
+	}
+	return m.Name
 }
 
 func (m *MiniContact) GetExtraProperties() map[string]interface{} {
@@ -15232,6 +15601,13 @@ func (m *MiniContact) SetEmail(email *string) {
 func (m *MiniContact) SetID(id string) {
 	m.ID = id
 	m.require(miniContactFieldID)
+}
+
+// SetName sets the Name field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (m *MiniContact) SetName(name *string) {
+	m.Name = name
+	m.require(miniContactFieldName)
 }
 
 func (m *MiniContact) UnmarshalJSON(data []byte) error {
@@ -15485,12 +15861,15 @@ func (m *MiniProject) String() string {
 }
 
 var (
-	miniTeamFieldID = big.NewInt(1 << 0)
+	miniTeamFieldID   = big.NewInt(1 << 0)
+	miniTeamFieldName = big.NewInt(1 << 1)
 )
 
 type MiniTeam struct {
 	// The ID of the team.
 	ID string `json:"id" url:"id"`
+	// The name of the team.
+	Name *string `json:"name,omitempty" url:"name,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -15504,6 +15883,13 @@ func (m *MiniTeam) GetID() string {
 		return ""
 	}
 	return m.ID
+}
+
+func (m *MiniTeam) GetName() *string {
+	if m == nil {
+		return nil
+	}
+	return m.Name
 }
 
 func (m *MiniTeam) GetExtraProperties() map[string]interface{} {
@@ -15527,6 +15913,13 @@ func (m *MiniTeam) require(field *big.Int) {
 func (m *MiniTeam) SetID(id string) {
 	m.ID = id
 	m.require(miniTeamFieldID)
+}
+
+// SetName sets the Name field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (m *MiniTeam) SetName(name *string) {
+	m.Name = name
+	m.require(miniTeamFieldName)
 }
 
 func (m *MiniTeam) UnmarshalJSON(data []byte) error {
@@ -15574,6 +15967,7 @@ func (m *MiniTeam) String() string {
 var (
 	miniUserFieldEmail = big.NewInt(1 << 0)
 	miniUserFieldID    = big.NewInt(1 << 1)
+	miniUserFieldName  = big.NewInt(1 << 2)
 )
 
 type MiniUser struct {
@@ -15581,6 +15975,8 @@ type MiniUser struct {
 	Email *string `json:"email,omitempty" url:"email,omitempty"`
 	// The ID of the user.
 	ID string `json:"id" url:"id"`
+	// The display name of the user.
+	Name *string `json:"name,omitempty" url:"name,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -15601,6 +15997,13 @@ func (m *MiniUser) GetID() string {
 		return ""
 	}
 	return m.ID
+}
+
+func (m *MiniUser) GetName() *string {
+	if m == nil {
+		return nil
+	}
+	return m.Name
 }
 
 func (m *MiniUser) GetExtraProperties() map[string]interface{} {
@@ -15631,6 +16034,13 @@ func (m *MiniUser) SetEmail(email *string) {
 func (m *MiniUser) SetID(id string) {
 	m.ID = id
 	m.require(miniUserFieldID)
+}
+
+// SetName sets the Name field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (m *MiniUser) SetName(name *string) {
+	m.Name = name
+	m.require(miniUserFieldName)
 }
 
 func (m *MiniUser) UnmarshalJSON(data []byte) error {
@@ -15781,6 +16191,212 @@ func (p *Pagination) String() string {
 }
 
 var (
+	publishArticleTranslationsDataFieldArticleVersionID = big.NewInt(1 << 0)
+	publishArticleTranslationsDataFieldQueuedLanguages  = big.NewInt(1 << 1)
+)
+
+type PublishArticleTranslationsData struct {
+	// The published source version used for translation.
+	ArticleVersionID string `json:"article_version_id" url:"article_version_id"`
+	// Language codes queued for publication. Empty if no translations need publishing.
+	QueuedLanguages []string `json:"queued_languages" url:"queued_languages"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (p *PublishArticleTranslationsData) GetArticleVersionID() string {
+	if p == nil {
+		return ""
+	}
+	return p.ArticleVersionID
+}
+
+func (p *PublishArticleTranslationsData) GetQueuedLanguages() []string {
+	if p == nil {
+		return nil
+	}
+	return p.QueuedLanguages
+}
+
+func (p *PublishArticleTranslationsData) GetExtraProperties() map[string]interface{} {
+	if p == nil {
+		return nil
+	}
+	return p.extraProperties
+}
+
+func (p *PublishArticleTranslationsData) require(field *big.Int) {
+	next := new(big.Int)
+	if p.explicitFields != nil {
+		next.Set(p.explicitFields)
+	}
+	next.Or(next, field)
+	p.explicitFields = next
+}
+
+// SetArticleVersionID sets the ArticleVersionID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PublishArticleTranslationsData) SetArticleVersionID(articleVersionID string) {
+	p.ArticleVersionID = articleVersionID
+	p.require(publishArticleTranslationsDataFieldArticleVersionID)
+}
+
+// SetQueuedLanguages sets the QueuedLanguages field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PublishArticleTranslationsData) SetQueuedLanguages(queuedLanguages []string) {
+	p.QueuedLanguages = queuedLanguages
+	p.require(publishArticleTranslationsDataFieldQueuedLanguages)
+}
+
+func (p *PublishArticleTranslationsData) UnmarshalJSON(data []byte) error {
+	type unmarshaler PublishArticleTranslationsData
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*p = PublishArticleTranslationsData(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *p)
+	if err != nil {
+		return err
+	}
+	p.extraProperties = extraProperties
+	p.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (p *PublishArticleTranslationsData) MarshalJSON() ([]byte, error) {
+	type embed PublishArticleTranslationsData
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*p),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, p.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (p *PublishArticleTranslationsData) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	if len(p.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(p.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(p); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", p)
+}
+
+var (
+	publishArticleTranslationsResponseBodyFieldData      = big.NewInt(1 << 0)
+	publishArticleTranslationsResponseBodyFieldRequestID = big.NewInt(1 << 1)
+)
+
+type PublishArticleTranslationsResponseBody struct {
+	Data      *PublishArticleTranslationsData `json:"data" url:"data"`
+	RequestID string                          `json:"request_id" url:"request_id"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (p *PublishArticleTranslationsResponseBody) GetData() *PublishArticleTranslationsData {
+	if p == nil {
+		return nil
+	}
+	return p.Data
+}
+
+func (p *PublishArticleTranslationsResponseBody) GetRequestID() string {
+	if p == nil {
+		return ""
+	}
+	return p.RequestID
+}
+
+func (p *PublishArticleTranslationsResponseBody) GetExtraProperties() map[string]interface{} {
+	if p == nil {
+		return nil
+	}
+	return p.extraProperties
+}
+
+func (p *PublishArticleTranslationsResponseBody) require(field *big.Int) {
+	next := new(big.Int)
+	if p.explicitFields != nil {
+		next.Set(p.explicitFields)
+	}
+	next.Or(next, field)
+	p.explicitFields = next
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PublishArticleTranslationsResponseBody) SetData(data *PublishArticleTranslationsData) {
+	p.Data = data
+	p.require(publishArticleTranslationsResponseBodyFieldData)
+}
+
+// SetRequestID sets the RequestID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PublishArticleTranslationsResponseBody) SetRequestID(requestID string) {
+	p.RequestID = requestID
+	p.require(publishArticleTranslationsResponseBodyFieldRequestID)
+}
+
+func (p *PublishArticleTranslationsResponseBody) UnmarshalJSON(data []byte) error {
+	type unmarshaler PublishArticleTranslationsResponseBody
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*p = PublishArticleTranslationsResponseBody(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *p)
+	if err != nil {
+		return err
+	}
+	p.extraProperties = extraProperties
+	p.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (p *PublishArticleTranslationsResponseBody) MarshalJSON() ([]byte, error) {
+	type embed PublishArticleTranslationsResponseBody
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*p),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, p.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (p *PublishArticleTranslationsResponseBody) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	if len(p.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(p.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(p); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", p)
+}
+
+var (
 	publishKnowledgeBaseThemeResponseBodyFieldData      = big.NewInt(1 << 0)
 	publishKnowledgeBaseThemeResponseBodyFieldRequestID = big.NewInt(1 << 1)
 )
@@ -15881,6 +16497,576 @@ func (p *PublishKnowledgeBaseThemeResponseBody) String() string {
 		return value
 	}
 	return fmt.Sprintf("%#v", p)
+}
+
+var (
+	qaGradeFieldAgentID          = big.NewInt(1 << 0)
+	qaGradeFieldAiLevel          = big.NewInt(1 << 1)
+	qaGradeFieldAiOptionID       = big.NewInt(1 << 2)
+	qaGradeFieldAiOptionLabel    = big.NewInt(1 << 3)
+	qaGradeFieldAiOutcome        = big.NewInt(1 << 4)
+	qaGradeFieldAiRubricScore    = big.NewInt(1 << 5)
+	qaGradeFieldEvaluationID     = big.NewInt(1 << 6)
+	qaGradeFieldFinalLevel       = big.NewInt(1 << 7)
+	qaGradeFieldFinalOptionID    = big.NewInt(1 << 8)
+	qaGradeFieldFinalOptionLabel = big.NewInt(1 << 9)
+	qaGradeFieldFinalOutcome     = big.NewInt(1 << 10)
+	qaGradeFieldFinalRubricScore = big.NewInt(1 << 11)
+	qaGradeFieldID               = big.NewInt(1 << 12)
+	qaGradeFieldIsOverridden     = big.NewInt(1 << 13)
+	qaGradeFieldIssueID          = big.NewInt(1 << 14)
+	qaGradeFieldMetricID         = big.NewInt(1 << 15)
+	qaGradeFieldMetricName       = big.NewInt(1 << 16)
+	qaGradeFieldReviewID         = big.NewInt(1 << 17)
+	qaGradeFieldReviewedAt       = big.NewInt(1 << 18)
+	qaGradeFieldReviewedByHuman  = big.NewInt(1 << 19)
+	qaGradeFieldReviewerNote     = big.NewInt(1 << 20)
+	qaGradeFieldReviewerUserID   = big.NewInt(1 << 21)
+	qaGradeFieldRubricID         = big.NewInt(1 << 22)
+	qaGradeFieldRubricName       = big.NewInt(1 << 23)
+	qaGradeFieldSource           = big.NewInt(1 << 24)
+	qaGradeFieldTarget           = big.NewInt(1 << 25)
+	qaGradeFieldTeammateUserID   = big.NewInt(1 << 26)
+	qaGradeFieldUpdatedAt        = big.NewInt(1 << 27)
+)
+
+// qaGradeNullableFields maps the wire names of QaGrade's nullable fields (required or optional) to their field bits.
+var qaGradeNullableFields = map[string]*big.Int{
+	"agent_id":           qaGradeFieldAgentID,
+	"ai_level":           qaGradeFieldAiLevel,
+	"ai_option_id":       qaGradeFieldAiOptionID,
+	"ai_option_label":    qaGradeFieldAiOptionLabel,
+	"ai_outcome":         qaGradeFieldAiOutcome,
+	"ai_rubric_score":    qaGradeFieldAiRubricScore,
+	"final_level":        qaGradeFieldFinalLevel,
+	"final_option_id":    qaGradeFieldFinalOptionID,
+	"final_option_label": qaGradeFieldFinalOptionLabel,
+	"final_rubric_score": qaGradeFieldFinalRubricScore,
+	"review_id":          qaGradeFieldReviewID,
+	"reviewed_at":        qaGradeFieldReviewedAt,
+	"reviewer_note":      qaGradeFieldReviewerNote,
+	"reviewer_user_id":   qaGradeFieldReviewerUserID,
+	"teammate_user_id":   qaGradeFieldTeammateUserID,
+}
+
+type QaGrade struct {
+	AgentID       *string `json:"agent_id,omitempty" url:"agent_id,omitempty"`
+	AiLevel       *string `json:"ai_level,omitempty" url:"ai_level,omitempty"`
+	AiOptionID    *string `json:"ai_option_id,omitempty" url:"ai_option_id,omitempty"`
+	AiOptionLabel *string `json:"ai_option_label,omitempty" url:"ai_option_label,omitempty"`
+	// Original AI result. Null for a human-only metric.
+	//
+	// Known values: `pass`, `fail`, `not_applicable`. This list is not exhaustive.
+	AiOutcome *string `json:"ai_outcome,omitempty" url:"ai_outcome,omitempty"`
+	// Original weighted percentage for the whole rubric, null if nothing was scored.
+	AiRubricScore *float64 `json:"ai_rubric_score,omitempty" url:"ai_rubric_score,omitempty"`
+	// The evaluation pinned to this review, or the latest completed evaluation.
+	EvaluationID     string  `json:"evaluation_id" url:"evaluation_id"`
+	FinalLevel       *string `json:"final_level,omitempty" url:"final_level,omitempty"`
+	FinalOptionID    *string `json:"final_option_id,omitempty" url:"final_option_id,omitempty"`
+	FinalOptionLabel *string `json:"final_option_label,omitempty" url:"final_option_label,omitempty"`
+	// Known values: `pass`, `fail`, `not_applicable`. This list is not exhaustive.
+	FinalOutcome string `json:"final_outcome" url:"final_outcome"`
+	// Final weighted percentage for the whole rubric, null if nothing was scored.
+	FinalRubricScore *float64 `json:"final_rubric_score,omitempty" url:"final_rubric_score,omitempty"`
+	// The submitted grade ID or, for an unreviewed scorecard, the metric result ID.
+	ID string `json:"id" url:"id"`
+	// True when the reviewer changed the AI outcome or selected a different option.
+	IsOverridden bool       `json:"is_overridden" url:"is_overridden"`
+	IssueID      string     `json:"issue_id" url:"issue_id"`
+	MetricID     string     `json:"metric_id" url:"metric_id"`
+	MetricName   string     `json:"metric_name" url:"metric_name"`
+	ReviewID     *string    `json:"review_id,omitempty" url:"review_id,omitempty"`
+	ReviewedAt   *time.Time `json:"reviewed_at,omitempty" url:"reviewed_at,omitempty"`
+	// Includes unchanged approvals and direct human overrides.
+	ReviewedByHuman bool `json:"reviewed_by_human" url:"reviewed_by_human"`
+	// The reviewer's note on this grade, or null when no note was written.
+	ReviewerNote   *string `json:"reviewer_note,omitempty" url:"reviewer_note,omitempty"`
+	ReviewerUserID *string `json:"reviewer_user_id,omitempty" url:"reviewer_user_id,omitempty"`
+	RubricID       string  `json:"rubric_id" url:"rubric_id"`
+	RubricName     string  `json:"rubric_name" url:"rubric_name"`
+	// Known values: `ai`, `human_qa`, `override`. This list is not exhaustive.
+	Source string `json:"source" url:"source"`
+	// Known values: `issue`, `teammate`, `agent`. This list is not exhaustive.
+	Target         string  `json:"target" url:"target"`
+	TeammateUserID *string `json:"teammate_user_id,omitempty" url:"teammate_user_id,omitempty"`
+	// Last change to the grade or its scorecard.
+	UpdatedAt time.Time `json:"updated_at" url:"updated_at"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (q *QaGrade) GetAgentID() *string {
+	if q == nil {
+		return nil
+	}
+	return q.AgentID
+}
+
+func (q *QaGrade) GetAiLevel() *string {
+	if q == nil {
+		return nil
+	}
+	return q.AiLevel
+}
+
+func (q *QaGrade) GetAiOptionID() *string {
+	if q == nil {
+		return nil
+	}
+	return q.AiOptionID
+}
+
+func (q *QaGrade) GetAiOptionLabel() *string {
+	if q == nil {
+		return nil
+	}
+	return q.AiOptionLabel
+}
+
+func (q *QaGrade) GetAiOutcome() *string {
+	if q == nil {
+		return nil
+	}
+	return q.AiOutcome
+}
+
+func (q *QaGrade) GetAiRubricScore() *float64 {
+	if q == nil {
+		return nil
+	}
+	return q.AiRubricScore
+}
+
+func (q *QaGrade) GetEvaluationID() string {
+	if q == nil {
+		return ""
+	}
+	return q.EvaluationID
+}
+
+func (q *QaGrade) GetFinalLevel() *string {
+	if q == nil {
+		return nil
+	}
+	return q.FinalLevel
+}
+
+func (q *QaGrade) GetFinalOptionID() *string {
+	if q == nil {
+		return nil
+	}
+	return q.FinalOptionID
+}
+
+func (q *QaGrade) GetFinalOptionLabel() *string {
+	if q == nil {
+		return nil
+	}
+	return q.FinalOptionLabel
+}
+
+func (q *QaGrade) GetFinalOutcome() string {
+	if q == nil {
+		return ""
+	}
+	return q.FinalOutcome
+}
+
+func (q *QaGrade) GetFinalRubricScore() *float64 {
+	if q == nil {
+		return nil
+	}
+	return q.FinalRubricScore
+}
+
+func (q *QaGrade) GetID() string {
+	if q == nil {
+		return ""
+	}
+	return q.ID
+}
+
+func (q *QaGrade) GetIsOverridden() bool {
+	if q == nil {
+		return false
+	}
+	return q.IsOverridden
+}
+
+func (q *QaGrade) GetIssueID() string {
+	if q == nil {
+		return ""
+	}
+	return q.IssueID
+}
+
+func (q *QaGrade) GetMetricID() string {
+	if q == nil {
+		return ""
+	}
+	return q.MetricID
+}
+
+func (q *QaGrade) GetMetricName() string {
+	if q == nil {
+		return ""
+	}
+	return q.MetricName
+}
+
+func (q *QaGrade) GetReviewID() *string {
+	if q == nil {
+		return nil
+	}
+	return q.ReviewID
+}
+
+func (q *QaGrade) GetReviewedAt() *time.Time {
+	if q == nil {
+		return nil
+	}
+	return q.ReviewedAt
+}
+
+func (q *QaGrade) GetReviewedByHuman() bool {
+	if q == nil {
+		return false
+	}
+	return q.ReviewedByHuman
+}
+
+func (q *QaGrade) GetReviewerNote() *string {
+	if q == nil {
+		return nil
+	}
+	return q.ReviewerNote
+}
+
+func (q *QaGrade) GetReviewerUserID() *string {
+	if q == nil {
+		return nil
+	}
+	return q.ReviewerUserID
+}
+
+func (q *QaGrade) GetRubricID() string {
+	if q == nil {
+		return ""
+	}
+	return q.RubricID
+}
+
+func (q *QaGrade) GetRubricName() string {
+	if q == nil {
+		return ""
+	}
+	return q.RubricName
+}
+
+func (q *QaGrade) GetSource() string {
+	if q == nil {
+		return ""
+	}
+	return q.Source
+}
+
+func (q *QaGrade) GetTarget() string {
+	if q == nil {
+		return ""
+	}
+	return q.Target
+}
+
+func (q *QaGrade) GetTeammateUserID() *string {
+	if q == nil {
+		return nil
+	}
+	return q.TeammateUserID
+}
+
+func (q *QaGrade) GetUpdatedAt() time.Time {
+	if q == nil {
+		return time.Time{}
+	}
+	return q.UpdatedAt
+}
+
+func (q *QaGrade) GetExtraProperties() map[string]interface{} {
+	if q == nil {
+		return nil
+	}
+	return q.extraProperties
+}
+
+func (q *QaGrade) require(field *big.Int) {
+	next := new(big.Int)
+	if q.explicitFields != nil {
+		next.Set(q.explicitFields)
+	}
+	next.Or(next, field)
+	q.explicitFields = next
+}
+
+// SetAgentID sets the AgentID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (q *QaGrade) SetAgentID(agentID *string) {
+	q.AgentID = agentID
+	q.require(qaGradeFieldAgentID)
+}
+
+// SetAiLevel sets the AiLevel field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (q *QaGrade) SetAiLevel(aiLevel *string) {
+	q.AiLevel = aiLevel
+	q.require(qaGradeFieldAiLevel)
+}
+
+// SetAiOptionID sets the AiOptionID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (q *QaGrade) SetAiOptionID(aiOptionID *string) {
+	q.AiOptionID = aiOptionID
+	q.require(qaGradeFieldAiOptionID)
+}
+
+// SetAiOptionLabel sets the AiOptionLabel field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (q *QaGrade) SetAiOptionLabel(aiOptionLabel *string) {
+	q.AiOptionLabel = aiOptionLabel
+	q.require(qaGradeFieldAiOptionLabel)
+}
+
+// SetAiOutcome sets the AiOutcome field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (q *QaGrade) SetAiOutcome(aiOutcome *string) {
+	q.AiOutcome = aiOutcome
+	q.require(qaGradeFieldAiOutcome)
+}
+
+// SetAiRubricScore sets the AiRubricScore field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (q *QaGrade) SetAiRubricScore(aiRubricScore *float64) {
+	q.AiRubricScore = aiRubricScore
+	q.require(qaGradeFieldAiRubricScore)
+}
+
+// SetEvaluationID sets the EvaluationID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (q *QaGrade) SetEvaluationID(evaluationID string) {
+	q.EvaluationID = evaluationID
+	q.require(qaGradeFieldEvaluationID)
+}
+
+// SetFinalLevel sets the FinalLevel field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (q *QaGrade) SetFinalLevel(finalLevel *string) {
+	q.FinalLevel = finalLevel
+	q.require(qaGradeFieldFinalLevel)
+}
+
+// SetFinalOptionID sets the FinalOptionID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (q *QaGrade) SetFinalOptionID(finalOptionID *string) {
+	q.FinalOptionID = finalOptionID
+	q.require(qaGradeFieldFinalOptionID)
+}
+
+// SetFinalOptionLabel sets the FinalOptionLabel field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (q *QaGrade) SetFinalOptionLabel(finalOptionLabel *string) {
+	q.FinalOptionLabel = finalOptionLabel
+	q.require(qaGradeFieldFinalOptionLabel)
+}
+
+// SetFinalOutcome sets the FinalOutcome field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (q *QaGrade) SetFinalOutcome(finalOutcome string) {
+	q.FinalOutcome = finalOutcome
+	q.require(qaGradeFieldFinalOutcome)
+}
+
+// SetFinalRubricScore sets the FinalRubricScore field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (q *QaGrade) SetFinalRubricScore(finalRubricScore *float64) {
+	q.FinalRubricScore = finalRubricScore
+	q.require(qaGradeFieldFinalRubricScore)
+}
+
+// SetID sets the ID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (q *QaGrade) SetID(id string) {
+	q.ID = id
+	q.require(qaGradeFieldID)
+}
+
+// SetIsOverridden sets the IsOverridden field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (q *QaGrade) SetIsOverridden(isOverridden bool) {
+	q.IsOverridden = isOverridden
+	q.require(qaGradeFieldIsOverridden)
+}
+
+// SetIssueID sets the IssueID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (q *QaGrade) SetIssueID(issueID string) {
+	q.IssueID = issueID
+	q.require(qaGradeFieldIssueID)
+}
+
+// SetMetricID sets the MetricID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (q *QaGrade) SetMetricID(metricID string) {
+	q.MetricID = metricID
+	q.require(qaGradeFieldMetricID)
+}
+
+// SetMetricName sets the MetricName field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (q *QaGrade) SetMetricName(metricName string) {
+	q.MetricName = metricName
+	q.require(qaGradeFieldMetricName)
+}
+
+// SetReviewID sets the ReviewID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (q *QaGrade) SetReviewID(reviewID *string) {
+	q.ReviewID = reviewID
+	q.require(qaGradeFieldReviewID)
+}
+
+// SetReviewedAt sets the ReviewedAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (q *QaGrade) SetReviewedAt(reviewedAt *time.Time) {
+	q.ReviewedAt = reviewedAt
+	q.require(qaGradeFieldReviewedAt)
+}
+
+// SetReviewedByHuman sets the ReviewedByHuman field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (q *QaGrade) SetReviewedByHuman(reviewedByHuman bool) {
+	q.ReviewedByHuman = reviewedByHuman
+	q.require(qaGradeFieldReviewedByHuman)
+}
+
+// SetReviewerNote sets the ReviewerNote field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (q *QaGrade) SetReviewerNote(reviewerNote *string) {
+	q.ReviewerNote = reviewerNote
+	q.require(qaGradeFieldReviewerNote)
+}
+
+// SetReviewerUserID sets the ReviewerUserID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (q *QaGrade) SetReviewerUserID(reviewerUserID *string) {
+	q.ReviewerUserID = reviewerUserID
+	q.require(qaGradeFieldReviewerUserID)
+}
+
+// SetRubricID sets the RubricID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (q *QaGrade) SetRubricID(rubricID string) {
+	q.RubricID = rubricID
+	q.require(qaGradeFieldRubricID)
+}
+
+// SetRubricName sets the RubricName field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (q *QaGrade) SetRubricName(rubricName string) {
+	q.RubricName = rubricName
+	q.require(qaGradeFieldRubricName)
+}
+
+// SetSource sets the Source field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (q *QaGrade) SetSource(source string) {
+	q.Source = source
+	q.require(qaGradeFieldSource)
+}
+
+// SetTarget sets the Target field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (q *QaGrade) SetTarget(target string) {
+	q.Target = target
+	q.require(qaGradeFieldTarget)
+}
+
+// SetTeammateUserID sets the TeammateUserID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (q *QaGrade) SetTeammateUserID(teammateUserID *string) {
+	q.TeammateUserID = teammateUserID
+	q.require(qaGradeFieldTeammateUserID)
+}
+
+// SetUpdatedAt sets the UpdatedAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (q *QaGrade) SetUpdatedAt(updatedAt time.Time) {
+	q.UpdatedAt = updatedAt
+	q.require(qaGradeFieldUpdatedAt)
+}
+
+func (q *QaGrade) UnmarshalJSON(data []byte) error {
+	type embed QaGrade
+	var unmarshaler = struct {
+		embed
+		ReviewedAt *internal.DateTime `json:"reviewed_at,omitempty"`
+		UpdatedAt  *internal.DateTime `json:"updated_at"`
+	}{
+		embed: embed(*q),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*q = QaGrade(unmarshaler.embed)
+	q.ReviewedAt = unmarshaler.ReviewedAt.TimePtr()
+	q.UpdatedAt = unmarshaler.UpdatedAt.Time()
+	extraProperties, err := internal.ExtractExtraProperties(data, *q)
+	if err != nil {
+		return err
+	}
+	q.extraProperties = extraProperties
+	presentFields, err := internal.ExplicitFieldsFromJSON(data, qaGradeNullableFields)
+	if err != nil {
+		return err
+	}
+	if presentFields != nil {
+		q.require(presentFields)
+	}
+	q.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (q *QaGrade) MarshalJSON() ([]byte, error) {
+	type embed QaGrade
+	var marshaler = struct {
+		embed
+		ReviewedAt *internal.DateTime `json:"reviewed_at,omitempty"`
+		UpdatedAt  *internal.DateTime `json:"updated_at"`
+	}{
+		embed:      embed(*q),
+		ReviewedAt: internal.NewOptionalDateTime(q.ReviewedAt),
+		UpdatedAt:  internal.NewDateTime(q.UpdatedAt),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, q.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (q *QaGrade) String() string {
+	if q == nil {
+		return "<nil>"
+	}
+	if len(q.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(q.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(q); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", q)
 }
 
 var (

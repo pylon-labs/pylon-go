@@ -88,7 +88,7 @@ func (c *Client) Create(
 //
 // Milestones belonging to an unlaunched project are not returned.
 //
-// **Rate limit:** 120 requests per minute
+// **Rate limit:** 240 requests per minute
 //
 // Example:
 //
@@ -115,7 +115,7 @@ func (c *Client) Search(
 
 // Returns a single milestone by ID.
 //
-// **Rate limit:** 300 requests per minute
+// **Rate limit:** 600 requests per minute
 //
 // Example:
 //

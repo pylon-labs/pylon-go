@@ -37,7 +37,7 @@ func NewClient(options *core.RequestOptions) *Client {
 
 // Returns all threads for the specified issue.
 //
-// **Rate limit:** 120 requests per minute
+// **Rate limit:** 240 requests per minute
 //
 // Example:
 //

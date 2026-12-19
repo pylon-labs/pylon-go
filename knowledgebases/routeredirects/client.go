@@ -37,7 +37,7 @@ func NewClient(options *core.RequestOptions) *Client {
 
 // Returns every path redirect in a knowledge base.
 //
-// **Rate limit:** 300 requests per minute
+// **Rate limit:** 600 requests per minute
 //
 // Example:
 //
@@ -66,7 +66,7 @@ func (c *Client) List(
 
 // Creates a path redirect within a knowledge base, mapping a source path to an article or collection.
 //
-// **Rate limit:** 30 requests per minute
+// **Rate limit:** 45 requests per minute
 //
 // Example:
 //
