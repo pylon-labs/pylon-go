@@ -280,12 +280,16 @@ func (a *AccountsCreateRequest) MarshalJSON() ([]byte, error) {
 }
 
 var (
-	accountsDeleteRequestFieldID = big.NewInt(1 << 0)
+	accountsDeleteRequestFieldID    = big.NewInt(1 << 0)
+	accountsDeleteRequestFieldErase = big.NewInt(1 << 1)
 )
 
 type AccountsDeleteRequest struct {
 	// The ID or external ID of the account to delete.
 	ID string `json:"-" url:"-"`
+	// Erase the account's personal data, including its contacts and every issue on the account, before deleting it. Only available to admins.
+	// The erasure runs in the background: the response is 202 with the ID of the job that performs it. Erasure can't be undone.
+	Erase *bool `json:"erase,omitempty" url:"-"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -305,6 +309,34 @@ func (a *AccountsDeleteRequest) require(field *big.Int) {
 func (a *AccountsDeleteRequest) SetID(id string) {
 	a.ID = id
 	a.require(accountsDeleteRequestFieldID)
+}
+
+// SetErase sets the Erase field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AccountsDeleteRequest) SetErase(erase *bool) {
+	a.Erase = erase
+	a.require(accountsDeleteRequestFieldErase)
+}
+
+func (a *AccountsDeleteRequest) UnmarshalJSON(data []byte) error {
+	type unmarshaler AccountsDeleteRequest
+	var body unmarshaler
+	if err := json.Unmarshal(data, &body); err != nil {
+		return err
+	}
+	*a = AccountsDeleteRequest(body)
+	return nil
+}
+
+func (a *AccountsDeleteRequest) MarshalJSON() ([]byte, error) {
+	type embed AccountsDeleteRequest
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*a),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, a.explicitFields)
+	return json.Marshal(explicitMarshaler)
 }
 
 var (
@@ -1675,10 +1707,13 @@ func (c *CrmSettings) String() string {
 }
 
 var (
-	deleteAccountResponseBodyFieldRequestID = big.NewInt(1 << 0)
+	deleteAccountResponseBodyFieldJobID     = big.NewInt(1 << 0)
+	deleteAccountResponseBodyFieldRequestID = big.NewInt(1 << 1)
 )
 
 type DeleteAccountResponseBody struct {
+	// The ID of the background job erasing and deleting the account. Only set when `erase` is true.
+	JobID *string `json:"job_id,omitempty" url:"job_id,omitempty"`
 	// The request ID for tracking.
 	RequestID string `json:"request_id" url:"request_id"`
 
@@ -1687,6 +1722,13 @@ type DeleteAccountResponseBody struct {
 
 	extraProperties map[string]interface{}
 	rawJSON         json.RawMessage
+}
+
+func (d *DeleteAccountResponseBody) GetJobID() *string {
+	if d == nil {
+		return nil
+	}
+	return d.JobID
 }
 
 func (d *DeleteAccountResponseBody) GetRequestID() string {
@@ -1710,6 +1752,13 @@ func (d *DeleteAccountResponseBody) require(field *big.Int) {
 	}
 	next.Or(next, field)
 	d.explicitFields = next
+}
+
+// SetJobID sets the JobID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (d *DeleteAccountResponseBody) SetJobID(jobID *string) {
+	d.JobID = jobID
+	d.require(deleteAccountResponseBodyFieldJobID)
 }
 
 // SetRequestID sets the RequestID field and marks it as non-optional;

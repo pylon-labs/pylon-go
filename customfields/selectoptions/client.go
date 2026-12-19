@@ -37,7 +37,7 @@ func NewClient(options *core.RequestOptions) *Client {
 
 // Adds an option to a select or multiselect custom field.
 //
-// **Rate limit:** 120 requests per minute
+// **Rate limit:** 180 requests per minute
 //
 // Example:
 //
@@ -98,7 +98,7 @@ func (c *Client) Delete(
 
 // Updates an option's slug, label, or AI description. Slug changes preserve existing values and migrate persisted filters.
 //
-// **Rate limit:** 120 requests per minute
+// **Rate limit:** 180 requests per minute
 //
 // Example:
 //

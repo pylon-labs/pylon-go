@@ -55,7 +55,7 @@ func NewClient(options *core.RequestOptions) *Client {
 
 // Returns a paginated list of issues created within a required time range (max 365 days). Results are sorted by created_at, newest first. To filter on updated_at or other timestamps, use POST /issues/search.
 //
-// **Rate limit:** 30 requests per minute
+// **Rate limit:** 45 requests per minute
 //
 // Example:
 //
@@ -132,6 +132,8 @@ func (c *Client) List(
 }
 
 // Creates a new issue and its first message. Requires either an account_id or requester information.
+//
+// With draft=true, saves a new Slack draft in the owner's Drafts list and returns HTTP 201 with the draft ID and edit link. Only submitting the draft in Create Issue creates the issue and posts to Slack. Each call saves a separate draft. For replies on existing issues use POST /issues/{id}/draft-reply.
 //
 // Requester fields identify the customer, user_id or contact_id identifies the first-message author, and destination_metadata controls delivery. These choices are independent. If destination_metadata is omitted, the first message is an internal note and no customer is contacted. See the request-field descriptions and examples for destination-specific requirements.
 //
@@ -449,7 +451,7 @@ func (c *Client) Search(
 
 // Returns a single issue by ID or issue number.
 //
-// **Rate limit:** 300 requests per minute
+// **Rate limit:** 600 requests per minute
 //
 // Example:
 //
@@ -507,7 +509,7 @@ func (c *Client) Delete(
 
 // Updates an existing issue. Only provided fields are modified.
 //
-// **Rate limit:** 120 requests per minute
+// **Rate limit:** 180 requests per minute
 //
 // Example:
 //
@@ -734,7 +736,7 @@ func (c *Client) Reply(
 
 // Snoozes an issue until the specified date and time.
 //
-// **Rate limit:** 120 requests per minute
+// **Rate limit:** 180 requests per minute
 //
 // Example:
 //

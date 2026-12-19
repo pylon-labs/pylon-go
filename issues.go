@@ -141,17 +141,18 @@ var (
 	issuesCreateRequestFieldCustomIssueSourceID   = big.NewInt(1 << 8)
 	issuesCreateRequestFieldCustomerPortalVisible = big.NewInt(1 << 9)
 	issuesCreateRequestFieldDestinationMetadata   = big.NewInt(1 << 10)
-	issuesCreateRequestFieldPriority              = big.NewInt(1 << 11)
-	issuesCreateRequestFieldRequesterAvatarURL    = big.NewInt(1 << 12)
-	issuesCreateRequestFieldRequesterEmail        = big.NewInt(1 << 13)
-	issuesCreateRequestFieldRequesterID           = big.NewInt(1 << 14)
-	issuesCreateRequestFieldRequesterName         = big.NewInt(1 << 15)
-	issuesCreateRequestFieldRequesterPhoneNumber  = big.NewInt(1 << 16)
-	issuesCreateRequestFieldTags                  = big.NewInt(1 << 17)
-	issuesCreateRequestFieldTeamID                = big.NewInt(1 << 18)
-	issuesCreateRequestFieldTitle                 = big.NewInt(1 << 19)
-	issuesCreateRequestFieldType                  = big.NewInt(1 << 20)
-	issuesCreateRequestFieldUserID                = big.NewInt(1 << 21)
+	issuesCreateRequestFieldDraft                 = big.NewInt(1 << 11)
+	issuesCreateRequestFieldPriority              = big.NewInt(1 << 12)
+	issuesCreateRequestFieldRequesterAvatarURL    = big.NewInt(1 << 13)
+	issuesCreateRequestFieldRequesterEmail        = big.NewInt(1 << 14)
+	issuesCreateRequestFieldRequesterID           = big.NewInt(1 << 15)
+	issuesCreateRequestFieldRequesterName         = big.NewInt(1 << 16)
+	issuesCreateRequestFieldRequesterPhoneNumber  = big.NewInt(1 << 17)
+	issuesCreateRequestFieldTags                  = big.NewInt(1 << 18)
+	issuesCreateRequestFieldTeamID                = big.NewInt(1 << 19)
+	issuesCreateRequestFieldTitle                 = big.NewInt(1 << 20)
+	issuesCreateRequestFieldType                  = big.NewInt(1 << 21)
+	issuesCreateRequestFieldUserID                = big.NewInt(1 << 22)
 )
 
 type IssuesCreateRequest struct {
@@ -176,6 +177,8 @@ type IssuesCreateRequest struct {
 	// Whether the issue should be visible in the customer portal. When destination is "customer_portal", this is set to true and cannot be false.
 	CustomerPortalVisible *bool                `json:"customer_portal_visible,omitempty" url:"-"`
 	DestinationMetadata   *DestinationMetadata `json:"destination_metadata,omitempty" url:"-"`
+	// Currently supported for Slack only. Set to true to save a private new-issue draft without creating an issue or sending a message. Requires account_id, destination_metadata.destination="slack" and an explicit slack_channel_id. Only existing requesters and tags are supported. Omit type, created_at and customer author fields. Defaults to false.
+	Draft *bool `json:"draft,omitempty" url:"-"`
 	// The priority of the issue. Can be one of: urgent, high, medium, or low.
 	Priority *CreateIssueRequestPriority `json:"priority,omitempty" url:"-"`
 	// The URL of an avatar of the requester.
@@ -196,7 +199,7 @@ type IssuesCreateRequest struct {
 	Title string `json:"title" url:"-"`
 	// Set to "ticket" to create the issue as a ticket. Issues with destination "slack" are otherwise created as conversations so that new top-level channel messages can be grouped into them; all other issues are created as tickets.
 	Type *CreateIssueRequestType `json:"type,omitempty" url:"-"`
-	// The internal Pylon user to attribute the first message to. This does not assign the user as the requester. Only one of user_id or contact_id can be provided. If neither is set, the API token's user is used. A token that acts as a non-admin teammate may only use that teammate's own ID.
+	// For drafts, the owner must be an active human teammate with issue write access on the account. Defaults to the token's human user. Service and unlinked tokens must specify user_id. For immediate creation, the internal Pylon user to attribute the first message to. This does not assign the user as the requester. Only one of user_id or contact_id can be provided. If neither is set, the API token's user is used. A token that acts as a non-admin teammate may only use that teammate's own ID.
 	UserID *string `json:"user_id,omitempty" url:"-"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
@@ -287,6 +290,13 @@ func (i *IssuesCreateRequest) SetCustomerPortalVisible(customerPortalVisible *bo
 func (i *IssuesCreateRequest) SetDestinationMetadata(destinationMetadata *DestinationMetadata) {
 	i.DestinationMetadata = destinationMetadata
 	i.require(issuesCreateRequestFieldDestinationMetadata)
+}
+
+// SetDraft sets the Draft field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *IssuesCreateRequest) SetDraft(draft *bool) {
+	i.Draft = draft
+	i.require(issuesCreateRequestFieldDraft)
 }
 
 // SetPriority sets the Priority field and marks it as non-optional;
@@ -1083,14 +1093,15 @@ func (i *IssuesMergeRequest) MarshalJSON() ([]byte, error) {
 }
 
 var (
-	issuesReplyRequestFieldIssueID        = big.NewInt(1 << 0)
-	issuesReplyRequestFieldAttachmentURLs = big.NewInt(1 << 1)
-	issuesReplyRequestFieldBodyHTML       = big.NewInt(1 << 2)
-	issuesReplyRequestFieldContactID      = big.NewInt(1 << 3)
-	issuesReplyRequestFieldCustomSource   = big.NewInt(1 << 4)
-	issuesReplyRequestFieldEmailInfo      = big.NewInt(1 << 5)
-	issuesReplyRequestFieldMessageID      = big.NewInt(1 << 6)
-	issuesReplyRequestFieldUserID         = big.NewInt(1 << 7)
+	issuesReplyRequestFieldIssueID                 = big.NewInt(1 << 0)
+	issuesReplyRequestFieldAttachmentURLs          = big.NewInt(1 << 1)
+	issuesReplyRequestFieldBodyHTML                = big.NewInt(1 << 2)
+	issuesReplyRequestFieldContactID               = big.NewInt(1 << 3)
+	issuesReplyRequestFieldCustomSource            = big.NewInt(1 << 4)
+	issuesReplyRequestFieldDisallowStateTransition = big.NewInt(1 << 5)
+	issuesReplyRequestFieldEmailInfo               = big.NewInt(1 << 6)
+	issuesReplyRequestFieldMessageID               = big.NewInt(1 << 7)
+	issuesReplyRequestFieldUserID                  = big.NewInt(1 << 8)
 )
 
 type IssuesReplyRequest struct {
@@ -1101,9 +1112,11 @@ type IssuesReplyRequest struct {
 	// The body of the message in HTML.
 	BodyHTML string `json:"body_html" url:"-"`
 	// Optional contact ID to post the message as. Only one of user_id or contact_id can be provided.
-	ContactID    *string                    `json:"contact_id,omitempty" url:"-"`
-	CustomSource *CustomSourceInfo          `json:"custom_source,omitempty" url:"-"`
-	EmailInfo    *CreateIssueReplyEmailInfo `json:"email_info,omitempty" url:"-"`
+	ContactID    *string           `json:"contact_id,omitempty" url:"-"`
+	CustomSource *CustomSourceInfo `json:"custom_source,omitempty" url:"-"`
+	// Set to true to send this reply without automatically changing the issue's status. Triggers can still change the status. Defaults to false.
+	DisallowStateTransition *bool                      `json:"disallow_state_transition,omitempty" url:"-"`
+	EmailInfo               *CreateIssueReplyEmailInfo `json:"email_info,omitempty" url:"-"`
 	// The top-level Pylon message ID to reply to, from the `id` field returned by GET /issues/{id}/messages. The message must belong to the issue in the request path and must be customer-visible, not an internal note. This selects the external conversation or thread where the reply is delivered. For email, it also sets the In-Reply-To and References chain. Do not use a provider-specific message ID or email_info.message_id.
 	MessageID string `json:"message_id" url:"-"`
 	// Optional user ID to post the message as. Only one of user_id or contact_id can be provided. A token that acts as a non-admin teammate may only use that teammate's own ID.
@@ -1155,6 +1168,13 @@ func (i *IssuesReplyRequest) SetContactID(contactID *string) {
 func (i *IssuesReplyRequest) SetCustomSource(customSource *CustomSourceInfo) {
 	i.CustomSource = customSource
 	i.require(issuesReplyRequestFieldCustomSource)
+}
+
+// SetDisallowStateTransition sets the DisallowStateTransition field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *IssuesReplyRequest) SetDisallowStateTransition(disallowStateTransition *bool) {
+	i.DisallowStateTransition = disallowStateTransition
+	i.require(issuesReplyRequestFieldDisallowStateTransition)
 }
 
 // SetEmailInfo sets the EmailInfo field and marks it as non-optional;
@@ -2851,20 +2871,22 @@ var (
 	destinationMetadataFieldFromSmsPhoneNumberID            = big.NewInt(1 << 6)
 	destinationMetadataFieldFromWhatsappPhoneNumber         = big.NewInt(1 << 7)
 	destinationMetadataFieldSlackChannelID                  = big.NewInt(1 << 8)
-	destinationMetadataFieldWhatsappAppID                   = big.NewInt(1 << 9)
-	destinationMetadataFieldWhatsappMessageTemplateLanguage = big.NewInt(1 << 10)
-	destinationMetadataFieldWhatsappMessageTemplateName     = big.NewInt(1 << 11)
+	destinationMetadataFieldTelegramChannelID               = big.NewInt(1 << 9)
+	destinationMetadataFieldToEmails                        = big.NewInt(1 << 10)
+	destinationMetadataFieldWhatsappAppID                   = big.NewInt(1 << 11)
+	destinationMetadataFieldWhatsappMessageTemplateLanguage = big.NewInt(1 << 12)
+	destinationMetadataFieldWhatsappMessageTemplateName     = big.NewInt(1 << 13)
 )
 
 // Specifies if/how communication will be delivered to the customer.
-// You can configure the issue to contact the requester via email, Slack, in-app chat, SMS, WhatsApp, make it available only in the customer portal, or keep it internal.
+// You can configure the issue to contact the requester via email, Slack, in-app chat, SMS, WhatsApp, Telegram, make it available only in the customer portal, or keep it internal.
 // If an external destination is specified, a message with the issue's BodyHTML will be delivered to the requester. The `customer_portal` destination requires Customer Portal to be enabled and creates a customer-visible message without external delivery.
 // To avoid contacting the requester, omit destination_metadata from the create-issue request or specify the `internal` destination.
 // If destination_metadata is provided, destination is required.
 type DestinationMetadata struct {
 	// The ID of the chat widget app to use for in-app chat.
 	ChatWidgetAppID *string `json:"chat_widget_app_id,omitempty" url:"chat_widget_app_id,omitempty"`
-	// The destination type of the issue. Can be "email", "slack", "in_app_chat", "customer_portal", "sms", "whatsapp", or "internal". Required when destination_metadata is provided. Use "customer_portal" for a customer-visible issue with no external delivery; Customer Portal must be enabled for the organization. To create an internal issue, omit destination_metadata or set this field to "internal".
+	// The destination type of the issue. Can be "email", "slack", "in_app_chat", "customer_portal", "sms", "whatsapp", "telegram", or "internal". Required when destination_metadata is provided. Use "telegram" to post the issue body into a Telegram chat linked to the issue's account; the issue needs an account with a linked Telegram chat and is sent as a Pylon user, so contact_id can't be used. Use "customer_portal" for a customer-visible issue with no external delivery; Customer Portal must be enabled for the organization. To create an internal issue, omit destination_metadata or set this field to "internal".
 	Destination DestinationMetadataDestination `json:"destination" url:"destination"`
 	// The email that emails to the requester will be sent from. You must configure an email app in Pylon with this address.
 	Email *string `json:"email,omitempty" url:"email,omitempty"`
@@ -2880,6 +2902,10 @@ type DestinationMetadata struct {
 	FromWhatsappPhoneNumber *string `json:"from_whatsapp_phone_number,omitempty" url:"from_whatsapp_phone_number,omitempty"`
 	// The ID of the Slack channel to start the conversation in, as returned in the account's `channels[].channel_id`. Only valid when destination is "slack". Must be a non-internal Slack channel connected to the issue's account. Defaults to the account's primary Slack channel.
 	SlackChannelID *string `json:"slack_channel_id,omitempty" url:"slack_channel_id,omitempty"`
+	// The ID of the Telegram chat to start the conversation in, as returned in the account's `channels[].channel_id`. Only valid when destination is "telegram". Must be a Telegram chat linked to the issue's account. Defaults to the account's linked Telegram chat.
+	TelegramChannelID *string `json:"telegram_channel_id,omitempty" url:"telegram_channel_id,omitempty"`
+	// Additional To addresses for the first email. Only valid when destination is "email". The requester stays first in To and remains the issue's requester. Omit this list or leave it empty to send only to the requester and any CC or BCC recipients. With a non-empty list, duplicate addresses are matched case-insensitively and kept once, in order of precedence from To to CC to BCC.
+	ToEmails []string `json:"to_emails,omitempty" url:"to_emails,omitempty"`
 	// The ID of the WhatsApp app to send messages from. Required if destination is "whatsapp" unless from_whatsapp_phone_number is provided. Deprecated: Use from_whatsapp_phone_number instead.
 	WhatsappAppID *string `json:"whatsapp_app_id,omitempty" url:"whatsapp_app_id,omitempty"`
 	// The language of the WhatsApp message template to use. Required if destination is "whatsapp".
@@ -2955,6 +2981,20 @@ func (d *DestinationMetadata) GetSlackChannelID() *string {
 		return nil
 	}
 	return d.SlackChannelID
+}
+
+func (d *DestinationMetadata) GetTelegramChannelID() *string {
+	if d == nil {
+		return nil
+	}
+	return d.TelegramChannelID
+}
+
+func (d *DestinationMetadata) GetToEmails() []string {
+	if d == nil {
+		return nil
+	}
+	return d.ToEmails
 }
 
 func (d *DestinationMetadata) GetWhatsappAppID() *string {
@@ -3057,6 +3097,20 @@ func (d *DestinationMetadata) SetSlackChannelID(slackChannelID *string) {
 	d.require(destinationMetadataFieldSlackChannelID)
 }
 
+// SetTelegramChannelID sets the TelegramChannelID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (d *DestinationMetadata) SetTelegramChannelID(telegramChannelID *string) {
+	d.TelegramChannelID = telegramChannelID
+	d.require(destinationMetadataFieldTelegramChannelID)
+}
+
+// SetToEmails sets the ToEmails field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (d *DestinationMetadata) SetToEmails(toEmails []string) {
+	d.ToEmails = toEmails
+	d.require(destinationMetadataFieldToEmails)
+}
+
 // SetWhatsappAppID sets the WhatsappAppID field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (d *DestinationMetadata) SetWhatsappAppID(whatsappAppID *string) {
@@ -3120,7 +3174,7 @@ func (d *DestinationMetadata) String() string {
 	return fmt.Sprintf("%#v", d)
 }
 
-// The destination type of the issue. Can be "email", "slack", "in_app_chat", "customer_portal", "sms", "whatsapp", or "internal". Required when destination_metadata is provided. Use "customer_portal" for a customer-visible issue with no external delivery; Customer Portal must be enabled for the organization. To create an internal issue, omit destination_metadata or set this field to "internal".
+// The destination type of the issue. Can be "email", "slack", "in_app_chat", "customer_portal", "sms", "whatsapp", "telegram", or "internal". Required when destination_metadata is provided. Use "telegram" to post the issue body into a Telegram chat linked to the issue's account; the issue needs an account with a linked Telegram chat and is sent as a Pylon user, so contact_id can't be used. Use "customer_portal" for a customer-visible issue with no external delivery; Customer Portal must be enabled for the organization. To create an internal issue, omit destination_metadata or set this field to "internal".
 type DestinationMetadataDestination string
 
 const (
@@ -3131,6 +3185,7 @@ const (
 	DestinationMetadataDestinationInternal       DestinationMetadataDestination = "internal"
 	DestinationMetadataDestinationSms            DestinationMetadataDestination = "sms"
 	DestinationMetadataDestinationWhatsapp       DestinationMetadataDestination = "whatsapp"
+	DestinationMetadataDestinationTelegram       DestinationMetadataDestination = "telegram"
 )
 
 func NewDestinationMetadataDestinationFromString(s string) (DestinationMetadataDestination, error) {
@@ -3149,6 +3204,8 @@ func NewDestinationMetadataDestinationFromString(s string) (DestinationMetadataD
 		return DestinationMetadataDestinationSms, nil
 	case "whatsapp":
 		return DestinationMetadataDestinationWhatsapp, nil
+	case "telegram":
+		return DestinationMetadataDestinationTelegram, nil
 	}
 	var t DestinationMetadataDestination
 	return "", fmt.Errorf("%s is not a valid %T", s, t)

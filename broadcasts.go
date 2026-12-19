@@ -191,6 +191,65 @@ func (b *BroadcastsGetRequest) SetID(id string) {
 }
 
 var (
+	broadcastsSendRequestFieldBroadcastID      = big.NewInt(1 << 0)
+	broadcastsSendRequestFieldExpectedRevision = big.NewInt(1 << 1)
+)
+
+type BroadcastsSendRequest struct {
+	// Broadcast ID.
+	BroadcastID string `json:"-" url:"-"`
+	// Revision from the latest read of the unscheduled draft.
+	ExpectedRevision string `json:"expected_revision" url:"-"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (b *BroadcastsSendRequest) require(field *big.Int) {
+	next := new(big.Int)
+	if b.explicitFields != nil {
+		next.Set(b.explicitFields)
+	}
+	next.Or(next, field)
+	b.explicitFields = next
+}
+
+// SetBroadcastID sets the BroadcastID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BroadcastsSendRequest) SetBroadcastID(broadcastID string) {
+	b.BroadcastID = broadcastID
+	b.require(broadcastsSendRequestFieldBroadcastID)
+}
+
+// SetExpectedRevision sets the ExpectedRevision field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BroadcastsSendRequest) SetExpectedRevision(expectedRevision string) {
+	b.ExpectedRevision = expectedRevision
+	b.require(broadcastsSendRequestFieldExpectedRevision)
+}
+
+func (b *BroadcastsSendRequest) UnmarshalJSON(data []byte) error {
+	type unmarshaler BroadcastsSendRequest
+	var body unmarshaler
+	if err := json.Unmarshal(data, &body); err != nil {
+		return err
+	}
+	*b = BroadcastsSendRequest(body)
+	return nil
+}
+
+func (b *BroadcastsSendRequest) MarshalJSON() ([]byte, error) {
+	type embed BroadcastsSendRequest
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*b),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, b.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+var (
 	broadcastFieldAccountIDs       = big.NewInt(1 << 0)
 	broadcastFieldContactIDs       = big.NewInt(1 << 1)
 	broadcastFieldCreatedAt        = big.NewInt(1 << 2)
@@ -201,14 +260,15 @@ var (
 	broadcastFieldName             = big.NewInt(1 << 7)
 	broadcastFieldNextKickoffAt    = big.NewInt(1 << 8)
 	broadcastFieldOwnerID          = big.NewInt(1 << 9)
-	broadcastFieldScheduledFor     = big.NewInt(1 << 10)
-	broadcastFieldSendMethod       = big.NewInt(1 << 11)
-	broadcastFieldSenderEmailAppID = big.NewInt(1 << 12)
-	broadcastFieldSentAt           = big.NewInt(1 << 13)
-	broadcastFieldState            = big.NewInt(1 << 14)
-	broadcastFieldSubject          = big.NewInt(1 << 15)
-	broadcastFieldUpdatedAt        = big.NewInt(1 << 16)
-	broadcastFieldURL              = big.NewInt(1 << 17)
+	broadcastFieldRevision         = big.NewInt(1 << 10)
+	broadcastFieldScheduledFor     = big.NewInt(1 << 11)
+	broadcastFieldSendMethod       = big.NewInt(1 << 12)
+	broadcastFieldSenderEmailAppID = big.NewInt(1 << 13)
+	broadcastFieldSentAt           = big.NewInt(1 << 14)
+	broadcastFieldState            = big.NewInt(1 << 15)
+	broadcastFieldSubject          = big.NewInt(1 << 16)
+	broadcastFieldUpdatedAt        = big.NewInt(1 << 17)
+	broadcastFieldURL              = big.NewInt(1 << 18)
 )
 
 // recurring/series steps, branching, enrollment rules, and dynamic audience rules are not exposed.
@@ -230,6 +290,8 @@ type Broadcast struct {
 	// Next campaign kickoff, when set. Does not describe the recurrence rules.
 	NextKickoffAt *time.Time `json:"next_kickoff_at,omitempty" url:"next_kickoff_at,omitempty"`
 	OwnerID       string     `json:"owner_id" url:"owner_id"`
+	// Opaque saved-state revision for updates and sends.
+	Revision string `json:"revision" url:"revision"`
 	// Scheduled time for a one-off broadcast, when set.
 	ScheduledFor *time.Time `json:"scheduled_for,omitempty" url:"scheduled_for,omitempty"`
 	// Campaign kind: send_once, recurring, or series. Clients must tolerate additional kinds.
@@ -320,6 +382,13 @@ func (b *Broadcast) GetOwnerID() string {
 		return ""
 	}
 	return b.OwnerID
+}
+
+func (b *Broadcast) GetRevision() string {
+	if b == nil {
+		return ""
+	}
+	return b.Revision
 }
 
 func (b *Broadcast) GetScheduledFor() *time.Time {
@@ -462,6 +531,13 @@ func (b *Broadcast) SetNextKickoffAt(nextKickoffAt *time.Time) {
 func (b *Broadcast) SetOwnerID(ownerID string) {
 	b.OwnerID = ownerID
 	b.require(broadcastFieldOwnerID)
+}
+
+// SetRevision sets the Revision field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *Broadcast) SetRevision(revision string) {
+	b.Revision = revision
+	b.require(broadcastFieldRevision)
 }
 
 // SetScheduledFor sets the ScheduledFor field and marks it as non-optional;
@@ -797,10 +873,11 @@ var (
 	createBroadcastDraftResultFieldID             = big.NewInt(1 << 2)
 	createBroadcastDraftResultFieldOwnerID        = big.NewInt(1 << 3)
 	createBroadcastDraftResultFieldReused         = big.NewInt(1 << 4)
-	createBroadcastDraftResultFieldSendMethod     = big.NewInt(1 << 5)
-	createBroadcastDraftResultFieldState          = big.NewInt(1 << 6)
-	createBroadcastDraftResultFieldURL            = big.NewInt(1 << 7)
-	createBroadcastDraftResultFieldWarning        = big.NewInt(1 << 8)
+	createBroadcastDraftResultFieldRevision       = big.NewInt(1 << 5)
+	createBroadcastDraftResultFieldSendMethod     = big.NewInt(1 << 6)
+	createBroadcastDraftResultFieldState          = big.NewInt(1 << 7)
+	createBroadcastDraftResultFieldURL            = big.NewInt(1 << 8)
+	createBroadcastDraftResultFieldWarning        = big.NewInt(1 << 9)
 )
 
 type CreateBroadcastDraftResult struct {
@@ -811,6 +888,8 @@ type CreateBroadcastDraftResult struct {
 	OwnerID        string `json:"owner_id" url:"owner_id"`
 	// True when the original broadcast was returned. No edits or sends occurred.
 	Reused bool `json:"reused" url:"reused"`
+	// Opaque saved-state revision for subsequent updates or sends.
+	Revision string `json:"revision" url:"revision"`
 	// Current campaign kind, including changes made in the editor since creation.
 	SendMethod string `json:"send_method" url:"send_method"`
 	// Current lifecycle state. Clients must tolerate additional states.
@@ -859,6 +938,13 @@ func (c *CreateBroadcastDraftResult) GetReused() bool {
 		return false
 	}
 	return c.Reused
+}
+
+func (c *CreateBroadcastDraftResult) GetRevision() string {
+	if c == nil {
+		return ""
+	}
+	return c.Revision
 }
 
 func (c *CreateBroadcastDraftResult) GetSendMethod() string {
@@ -938,6 +1024,13 @@ func (c *CreateBroadcastDraftResult) SetOwnerID(ownerID string) {
 func (c *CreateBroadcastDraftResult) SetReused(reused bool) {
 	c.Reused = reused
 	c.require(createBroadcastDraftResultFieldReused)
+}
+
+// SetRevision sets the Revision field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreateBroadcastDraftResult) SetRevision(revision string) {
+	c.Revision = revision
+	c.require(createBroadcastDraftResultFieldRevision)
 }
 
 // SetSendMethod sets the SendMethod field and marks it as non-optional;
@@ -1113,6 +1206,108 @@ func (g *GetBroadcastResponseBody) String() string {
 	return fmt.Sprintf("%#v", g)
 }
 
+var (
+	mutateBroadcastResponseBodyFieldData      = big.NewInt(1 << 0)
+	mutateBroadcastResponseBodyFieldRequestID = big.NewInt(1 << 1)
+)
+
+type MutateBroadcastResponseBody struct {
+	Data      *Broadcast `json:"data" url:"data"`
+	RequestID string     `json:"request_id" url:"request_id"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (m *MutateBroadcastResponseBody) GetData() *Broadcast {
+	if m == nil {
+		return nil
+	}
+	return m.Data
+}
+
+func (m *MutateBroadcastResponseBody) GetRequestID() string {
+	if m == nil {
+		return ""
+	}
+	return m.RequestID
+}
+
+func (m *MutateBroadcastResponseBody) GetExtraProperties() map[string]interface{} {
+	if m == nil {
+		return nil
+	}
+	return m.extraProperties
+}
+
+func (m *MutateBroadcastResponseBody) require(field *big.Int) {
+	next := new(big.Int)
+	if m.explicitFields != nil {
+		next.Set(m.explicitFields)
+	}
+	next.Or(next, field)
+	m.explicitFields = next
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (m *MutateBroadcastResponseBody) SetData(data *Broadcast) {
+	m.Data = data
+	m.require(mutateBroadcastResponseBodyFieldData)
+}
+
+// SetRequestID sets the RequestID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (m *MutateBroadcastResponseBody) SetRequestID(requestID string) {
+	m.RequestID = requestID
+	m.require(mutateBroadcastResponseBodyFieldRequestID)
+}
+
+func (m *MutateBroadcastResponseBody) UnmarshalJSON(data []byte) error {
+	type unmarshaler MutateBroadcastResponseBody
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*m = MutateBroadcastResponseBody(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *m)
+	if err != nil {
+		return err
+	}
+	m.extraProperties = extraProperties
+	m.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (m *MutateBroadcastResponseBody) MarshalJSON() ([]byte, error) {
+	type embed MutateBroadcastResponseBody
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*m),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, m.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (m *MutateBroadcastResponseBody) String() string {
+	if m == nil {
+		return "<nil>"
+	}
+	if len(m.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(m.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(m); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", m)
+}
+
 // Delivery channel. Channel delivery uses connected Slack or Teams channels.
 type CreateBroadcastDraftInputDeliveryMethod string
 
@@ -1155,4 +1350,161 @@ func NewCreateBroadcastDraftInputSendMethodFromString(s string) (CreateBroadcast
 
 func (c CreateBroadcastDraftInputSendMethod) Ptr() *CreateBroadcastDraftInputSendMethod {
 	return &c
+}
+
+var (
+	broadcastsUpdateRequestFieldID               = big.NewInt(1 << 0)
+	broadcastsUpdateRequestFieldAccountIDs       = big.NewInt(1 << 1)
+	broadcastsUpdateRequestFieldContactIDs       = big.NewInt(1 << 2)
+	broadcastsUpdateRequestFieldExpectedRevision = big.NewInt(1 << 3)
+	broadcastsUpdateRequestFieldLeftOutAccounts  = big.NewInt(1 << 4)
+	broadcastsUpdateRequestFieldMessageHTML      = big.NewInt(1 << 5)
+	broadcastsUpdateRequestFieldName             = big.NewInt(1 << 6)
+	broadcastsUpdateRequestFieldOwnerID          = big.NewInt(1 << 7)
+	broadcastsUpdateRequestFieldScheduledFor     = big.NewInt(1 << 8)
+	broadcastsUpdateRequestFieldSenderEmailAppID = big.NewInt(1 << 9)
+	broadcastsUpdateRequestFieldSubject          = big.NewInt(1 << 10)
+)
+
+type BroadcastsUpdateRequest struct {
+	// Broadcast ID.
+	ID string `json:"-" url:"-"`
+	// Replace channel recipients with these account IDs. Never appends.
+	AccountIDs []string `json:"account_ids,omitempty" url:"-"`
+	// Replace email recipients with these contact IDs. Never appends.
+	ContactIDs []string `json:"contact_ids,omitempty" url:"-"`
+	// Revision from the latest read. Stale revisions return 409 without making changes.
+	ExpectedRevision string `json:"expected_revision" url:"-"`
+	// Replace channel audience exclusions. An empty array clears them.
+	LeftOutAccounts []*BroadcastLeftOutAccount `json:"left_out_accounts,omitempty" url:"-"`
+	// Nonempty finished message HTML.
+	MessageHTML *string `json:"message_html,omitempty" url:"-"`
+	// Internal name. Omitted fields preserve their saved values.
+	Name *string `json:"name,omitempty" url:"-"`
+	// Enabled teammate who owns the broadcast.
+	OwnerID *string `json:"owner_id,omitempty" url:"-"`
+	// Future RFC3339 timestamp with a timezone offset to schedule or reschedule. Null cancels; omission preserves the schedule. Never sends immediately.
+	ScheduledFor *time.Time `json:"scheduled_for,omitempty" url:"-"`
+	// Email support inbox. Null clears it only if the resulting broadcast is a draft.
+	SenderEmailAppID *string `json:"sender_email_app_id,omitempty" url:"-"`
+	// Required nonempty subject for email broadcasts; omit for channel delivery.
+	Subject *string `json:"subject,omitempty" url:"-"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (b *BroadcastsUpdateRequest) require(field *big.Int) {
+	next := new(big.Int)
+	if b.explicitFields != nil {
+		next.Set(b.explicitFields)
+	}
+	next.Or(next, field)
+	b.explicitFields = next
+}
+
+// SetID sets the ID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BroadcastsUpdateRequest) SetID(id string) {
+	b.ID = id
+	b.require(broadcastsUpdateRequestFieldID)
+}
+
+// SetAccountIDs sets the AccountIDs field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BroadcastsUpdateRequest) SetAccountIDs(accountIDs []string) {
+	b.AccountIDs = accountIDs
+	b.require(broadcastsUpdateRequestFieldAccountIDs)
+}
+
+// SetContactIDs sets the ContactIDs field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BroadcastsUpdateRequest) SetContactIDs(contactIDs []string) {
+	b.ContactIDs = contactIDs
+	b.require(broadcastsUpdateRequestFieldContactIDs)
+}
+
+// SetExpectedRevision sets the ExpectedRevision field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BroadcastsUpdateRequest) SetExpectedRevision(expectedRevision string) {
+	b.ExpectedRevision = expectedRevision
+	b.require(broadcastsUpdateRequestFieldExpectedRevision)
+}
+
+// SetLeftOutAccounts sets the LeftOutAccounts field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BroadcastsUpdateRequest) SetLeftOutAccounts(leftOutAccounts []*BroadcastLeftOutAccount) {
+	b.LeftOutAccounts = leftOutAccounts
+	b.require(broadcastsUpdateRequestFieldLeftOutAccounts)
+}
+
+// SetMessageHTML sets the MessageHTML field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BroadcastsUpdateRequest) SetMessageHTML(messageHTML *string) {
+	b.MessageHTML = messageHTML
+	b.require(broadcastsUpdateRequestFieldMessageHTML)
+}
+
+// SetName sets the Name field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BroadcastsUpdateRequest) SetName(name *string) {
+	b.Name = name
+	b.require(broadcastsUpdateRequestFieldName)
+}
+
+// SetOwnerID sets the OwnerID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BroadcastsUpdateRequest) SetOwnerID(ownerID *string) {
+	b.OwnerID = ownerID
+	b.require(broadcastsUpdateRequestFieldOwnerID)
+}
+
+// SetScheduledFor sets the ScheduledFor field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BroadcastsUpdateRequest) SetScheduledFor(scheduledFor *time.Time) {
+	b.ScheduledFor = scheduledFor
+	b.require(broadcastsUpdateRequestFieldScheduledFor)
+}
+
+// SetSenderEmailAppID sets the SenderEmailAppID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BroadcastsUpdateRequest) SetSenderEmailAppID(senderEmailAppID *string) {
+	b.SenderEmailAppID = senderEmailAppID
+	b.require(broadcastsUpdateRequestFieldSenderEmailAppID)
+}
+
+// SetSubject sets the Subject field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BroadcastsUpdateRequest) SetSubject(subject *string) {
+	b.Subject = subject
+	b.require(broadcastsUpdateRequestFieldSubject)
+}
+
+func (b *BroadcastsUpdateRequest) UnmarshalJSON(data []byte) error {
+	type embed BroadcastsUpdateRequest
+	var body = struct {
+		embed
+		ScheduledFor *internal.DateTime `json:"scheduled_for,omitempty"`
+	}{
+		embed: embed(*b),
+	}
+	if err := json.Unmarshal(data, &body); err != nil {
+		return err
+	}
+	*b = BroadcastsUpdateRequest(body.embed)
+	b.ScheduledFor = body.ScheduledFor.TimePtr()
+	return nil
+}
+
+func (b *BroadcastsUpdateRequest) MarshalJSON() ([]byte, error) {
+	type embed BroadcastsUpdateRequest
+	var marshaler = struct {
+		embed
+		ScheduledFor *internal.DateTime `json:"scheduled_for,omitempty"`
+	}{
+		embed:        embed(*b),
+		ScheduledFor: internal.NewOptionalDateTime(b.ScheduledFor),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, b.explicitFields)
+	return json.Marshal(explicitMarshaler)
 }

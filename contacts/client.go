@@ -37,7 +37,7 @@ func NewClient(options *core.RequestOptions) *Client {
 
 // Returns a paginated list of contacts for the organization.
 //
-// **Rate limit:** 300 requests per minute
+// **Rate limit:** 600 requests per minute
 //
 // Example:
 //
@@ -108,7 +108,7 @@ func (c *Client) List(
 
 // Creates a new contact with the specified email and optional metadata.
 //
-// **Rate limit:** 300 requests per minute
+// **Rate limit:** 450 requests per minute
 //
 // Example:
 //
@@ -125,6 +125,37 @@ func (c *Client) Create(
 	opts ...option.RequestOption,
 ) (*pylon.CreateContactResponseBody, error) {
 	response, err := c.WithRawResponse.Create(
+		ctx,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// Finds the contacts with the given email addresses and erases their personal data from their messages, issues and attachments in the background. Only available to admins. Addresses that match no contact are returned in `not_found` and nothing is erased for them. When at least one address matches, the response is 202 with the ID of the job that performs the erasure.
+//
+// **Rate limit:** 30 requests per minute
+//
+// Example:
+//
+//	request := &pylon.ContactsEraseRequest{
+//	    Emails: []string{
+//	        "emails",
+//	    },
+//	}
+//	client.Contacts.Erase(
+//	    context.TODO(),
+//	    request,
+//	)
+func (c *Client) Erase(
+	ctx context.Context,
+	request *pylon.ContactsEraseRequest,
+	opts ...option.RequestOption,
+) (*pylon.EraseContactsResponseBody, error) {
+	response, err := c.WithRawResponse.Erase(
 		ctx,
 		request,
 		opts...,
@@ -185,7 +216,7 @@ func (c *Client) Merge(
 //
 // Set `field` to the custom field's slug. A custom field with the slug `updated_at` takes precedence over the built-in field.
 //
-// **Rate limit:** 120 requests per minute
+// **Rate limit:** 240 requests per minute
 //
 // Example:
 //
@@ -212,7 +243,7 @@ func (c *Client) Search(
 
 // Returns a single contact by ID or external ID.
 //
-// **Rate limit:** 300 requests per minute
+// **Rate limit:** 600 requests per minute
 //
 // Example:
 //
@@ -239,7 +270,7 @@ func (c *Client) Get(
 	return response.Body, nil
 }
 
-// Permanently deletes a contact by ID or external ID.
+// Permanently deletes a contact by ID or external ID. With `erase`, the contact's personal data is erased in the background before the contact is deleted.
 //
 // **Rate limit:** 30 requests per minute
 //
@@ -270,7 +301,7 @@ func (c *Client) Delete(
 
 // Updates a contact by ID or external ID. Only provided fields are modified.
 //
-// **Rate limit:** 300 requests per minute
+// **Rate limit:** 450 requests per minute
 //
 // Example:
 //

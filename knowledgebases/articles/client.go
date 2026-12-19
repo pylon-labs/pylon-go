@@ -38,7 +38,7 @@ func NewClient(options *core.RequestOptions) *Client {
 
 // Returns a paginated list of articles for the specified knowledge base.
 //
-// **Rate limit:** 120 requests per minute
+// **Rate limit:** 240 requests per minute
 //
 // Example:
 //
@@ -114,7 +114,7 @@ func (c *Client) List(
 
 // Creates a new article within a knowledge base.
 //
-// **Rate limit:** 30 requests per minute
+// **Rate limit:** 45 requests per minute
 //
 // Example:
 //
@@ -145,7 +145,7 @@ func (c *Client) Create(
 
 // Returns a single article by ID within the specified knowledge base.
 //
-// **Rate limit:** 300 requests per minute
+// **Rate limit:** 600 requests per minute
 //
 // Example:
 //
@@ -205,7 +205,7 @@ func (c *Client) Delete(
 
 // Updates an existing article. Only provided fields are modified.
 //
-// **Rate limit:** 120 requests per minute
+// **Rate limit:** 180 requests per minute
 //
 // Example:
 //
@@ -223,6 +223,36 @@ func (c *Client) Update(
 	opts ...option.RequestOption,
 ) (*pylon.UpdateArticleResponseBody, error) {
 	response, err := c.WithRawResponse.Update(
+		ctx,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// Queues regeneration and publication of missing or outdated Auto-translate languages for one published article. Uses the published source version, even when a newer draft exists. Manual translations are skipped and Auto-translate stays enabled. Requires article publishing permission and Auto-translate access. One request covers all supported languages. The response confirms queueing only. Languages are skipped if the source version changes or Auto-translate is turned off before publication.
+//
+// **Rate limit:** 30 requests per minute
+//
+// Example:
+//
+//	request := &knowledgebases.KnowledgeBasesArticlesPublishTranslationsRequest{
+//	    KnowledgeBaseID: "id",
+//	    ArticleID: "article_id",
+//	}
+//	client.KnowledgeBases.Articles.PublishTranslations(
+//	    context.TODO(),
+//	    request,
+//	)
+func (c *Client) PublishTranslations(
+	ctx context.Context,
+	request *knowledgebases.KnowledgeBasesArticlesPublishTranslationsRequest,
+	opts ...option.RequestOption,
+) (*pylon.PublishArticleTranslationsResponseBody, error) {
+	response, err := c.WithRawResponse.PublishTranslations(
 		ctx,
 		request,
 		opts...,

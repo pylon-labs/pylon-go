@@ -36,7 +36,7 @@ func NewClient(options *core.RequestOptions) *Client {
 
 // Returns all tags for the organization.
 //
-// **Rate limit:** 300 requests per minute
+// **Rate limit:** 600 requests per minute
 //
 // Example:
 //
@@ -59,7 +59,7 @@ func (c *Client) List(
 
 // Creates a new tag with the specified value and object type.
 //
-// **Rate limit:** 300 requests per minute
+// **Rate limit:** 450 requests per minute
 //
 // Example:
 //
@@ -89,7 +89,7 @@ func (c *Client) Create(
 
 // Returns tags the caller can read, newest first, optionally narrowed to one object type and to values containing search_text.
 //
-// **Rate limit:** 120 requests per minute
+// **Rate limit:** 240 requests per minute
 //
 // Example:
 //
@@ -116,7 +116,7 @@ func (c *Client) Search(
 
 // Returns a single tag by ID.
 //
-// **Rate limit:** 300 requests per minute
+// **Rate limit:** 600 requests per minute
 //
 // Example:
 //
@@ -174,7 +174,7 @@ func (c *Client) Delete(
 
 // Updates an existing tag. Only provided fields are modified.
 //
-// **Rate limit:** 30 requests per minute
+// **Rate limit:** 45 requests per minute
 //
 // Example:
 //
