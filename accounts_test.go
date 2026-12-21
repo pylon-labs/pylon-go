@@ -772,6 +772,14 @@ func TestSettersAccountsDeleteRequest(t *testing.T) {
 		assert.NotNil(t, obj.explicitFields)
 	})
 
+	t.Run("SetErase", func(t *testing.T) {
+		obj := &AccountsDeleteRequest{}
+		var fernTestValueErase *bool
+		obj.SetErase(fernTestValueErase)
+		assert.Equal(t, fernTestValueErase, obj.Erase)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
 }
 
 func TestSettersMarkExplicitAccountsDeleteRequest(t *testing.T) {
@@ -783,6 +791,37 @@ func TestSettersMarkExplicitAccountsDeleteRequest(t *testing.T) {
 
 		// Act
 		obj.SetID(fernTestValueID)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetErase_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &AccountsDeleteRequest{}
+		var fernTestValueErase *bool
+
+		// Act
+		obj.SetErase(fernTestValueErase)
 
 		// Assert - object with explicitly set field can be marshaled/unmarshaled
 		bytes, err := json.Marshal(obj)
@@ -3950,6 +3989,14 @@ func TestSettersMarkExplicitCrmSettings(t *testing.T) {
 }
 
 func TestSettersDeleteAccountResponseBody(t *testing.T) {
+	t.Run("SetJobID", func(t *testing.T) {
+		obj := &DeleteAccountResponseBody{}
+		var fernTestValueJobID *string
+		obj.SetJobID(fernTestValueJobID)
+		assert.Equal(t, fernTestValueJobID, obj.JobID)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
 	t.Run("SetRequestID", func(t *testing.T) {
 		obj := &DeleteAccountResponseBody{}
 		var fernTestValueRequestID string
@@ -3961,6 +4008,39 @@ func TestSettersDeleteAccountResponseBody(t *testing.T) {
 }
 
 func TestGettersDeleteAccountResponseBody(t *testing.T) {
+	t.Run("GetJobID", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &DeleteAccountResponseBody{}
+		var expected *string
+		obj.JobID = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetJobID(), "getter should return the property value")
+	})
+
+	t.Run("GetJobID_NilValue", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &DeleteAccountResponseBody{}
+		obj.JobID = nil
+
+		// Act & Assert
+		assert.Nil(t, obj.GetJobID(), "getter should return nil when property is nil")
+	})
+
+	t.Run("GetJobID_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *DeleteAccountResponseBody
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetJobID() // Should return zero value
+	})
+
 	t.Run("GetRequestID", func(t *testing.T) {
 		t.Parallel()
 		// Arrange
@@ -3987,6 +4067,37 @@ func TestGettersDeleteAccountResponseBody(t *testing.T) {
 }
 
 func TestSettersMarkExplicitDeleteAccountResponseBody(t *testing.T) {
+	t.Run("SetJobID_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &DeleteAccountResponseBody{}
+		var fernTestValueJobID *string
+
+		// Act
+		obj.SetJobID(fernTestValueJobID)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
 	t.Run("SetRequestID_MarksExplicit", func(t *testing.T) {
 		t.Parallel()
 		// Arrange

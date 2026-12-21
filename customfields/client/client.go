@@ -39,7 +39,7 @@ func NewClient(options *core.RequestOptions) *Client {
 
 // Returns all custom field definitions for the specified object type. Use `slug` (and `select_metadata.options[].slug` for option values) in API writes and filters.
 //
-// **Rate limit:** 300 requests per minute
+// **Rate limit:** 600 requests per minute
 //
 // Example:
 //
@@ -68,7 +68,7 @@ func (c *Client) List(
 
 // Creates a new custom field definition for the specified object type.
 //
-// **Rate limit:** 120 requests per minute
+// **Rate limit:** 180 requests per minute
 //
 // Example:
 //
@@ -99,7 +99,7 @@ func (c *Client) Create(
 
 // Returns a single custom field definition by ID.
 //
-// **Rate limit:** 300 requests per minute
+// **Rate limit:** 600 requests per minute
 //
 // Example:
 //
@@ -128,7 +128,7 @@ func (c *Client) Get(
 
 // Updates a custom field definition. Only provided fields are modified.
 //
-// **Rate limit:** 120 requests per minute
+// **Rate limit:** 180 requests per minute
 //
 // Example:
 //

@@ -36,7 +36,7 @@ func NewClient(options *core.RequestOptions) *Client {
 
 // Returns all custom activity type definitions for the organization.
 //
-// **Rate limit:** 30 requests per minute
+// **Rate limit:** 60 requests per minute
 //
 // Example:
 //

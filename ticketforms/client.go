@@ -36,7 +36,7 @@ func NewClient(options *core.RequestOptions) *Client {
 
 // Returns all ticket forms for the organization.
 //
-// **Rate limit:** 300 requests per minute
+// **Rate limit:** 600 requests per minute
 //
 // Example:
 //
@@ -59,7 +59,7 @@ func (c *Client) List(
 
 // Returns a single ticket form by ID.
 //
-// **Rate limit:** 300 requests per minute
+// **Rate limit:** 600 requests per minute
 //
 // Example:
 //

@@ -38,7 +38,7 @@ func NewClient(options *core.RequestOptions) *Client {
 // Get an issue's SLAs
 // Returns the issue's current SLAs, newest first. Deleted SLAs are left out.
 //
-// **Rate limit:** 300 requests per minute
+// **Rate limit:** 600 requests per minute
 //
 // Example:
 //

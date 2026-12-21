@@ -41,7 +41,7 @@ func NewClient(options *core.RequestOptions) *Client {
 // - Internal account ID (UUID format)
 // - External ID (any string format)
 //
-// **Rate limit:** 300 requests per minute
+// **Rate limit:** 600 requests per minute
 //
 // Example:
 //
@@ -119,7 +119,7 @@ func (c *Client) List(
 // - Internal account ID (UUID format)
 // - External ID (any string format)
 //
-// **Rate limit:** 120 requests per minute
+// **Rate limit:** 180 requests per minute
 //
 // Example:
 //

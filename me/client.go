@@ -36,7 +36,7 @@ func NewClient(options *core.RequestOptions) *Client {
 
 // Returns the organization and user associated with the credentials used for authentication.
 //
-// **Rate limit:** 300 requests per minute
+// **Rate limit:** 600 requests per minute
 //
 // Example:
 //

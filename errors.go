@@ -7,6 +7,37 @@ import (
 	core "github.com/pylon-labs/pylon-go/core"
 )
 
+// An upstream messaging provider, such as WhatsApp, rejected a send the request depended on.
+type BadGatewayError struct {
+	*core.APIError
+	Body *ErrorAPIResponseBody
+}
+
+func (b *BadGatewayError) UnmarshalJSON(data []byte) error {
+	var body *ErrorAPIResponseBody
+	if err := json.Unmarshal(data, &body); err != nil {
+		return err
+	}
+	b.StatusCode = 502
+	b.Body = body
+	return nil
+}
+
+func (b *BadGatewayError) MarshalJSON() ([]byte, error) {
+	return json.Marshal(b.Body)
+}
+
+func (b *BadGatewayError) Unwrap() error {
+	return b.APIError
+}
+
+func (b *BadGatewayError) GetBody() *ErrorAPIResponseBody {
+	if b == nil {
+		return nil
+	}
+	return b.Body
+}
+
 // The request was invalid or could not be completed.
 type BadRequestError struct {
 	*core.APIError

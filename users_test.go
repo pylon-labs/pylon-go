@@ -1147,6 +1147,14 @@ func TestSettersUser(t *testing.T) {
 		assert.NotNil(t, obj.explicitFields)
 	})
 
+	t.Run("SetIsBot", func(t *testing.T) {
+		obj := &User{}
+		var fernTestValueIsBot bool
+		obj.SetIsBot(fernTestValueIsBot)
+		assert.Equal(t, fernTestValueIsBot, obj.IsBot)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
 	t.Run("SetIsDeactivated", func(t *testing.T) {
 		obj := &User{}
 		var fernTestValueIsDeactivated bool
@@ -1322,6 +1330,29 @@ func TestGettersUser(t *testing.T) {
 			}
 		}()
 		_ = obj.GetID() // Should return zero value
+	})
+
+	t.Run("GetIsBot", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &User{}
+		var expected bool
+		obj.IsBot = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetIsBot(), "getter should return the property value")
+	})
+
+	t.Run("GetIsBot_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *User
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetIsBot() // Should return zero value
 	})
 
 	t.Run("GetIsDeactivated", func(t *testing.T) {
@@ -1675,6 +1706,37 @@ func TestSettersMarkExplicitUser(t *testing.T) {
 
 		// Act
 		obj.SetID(fernTestValueID)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetIsBot_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &User{}
+		var fernTestValueIsBot bool
+
+		// Act
+		obj.SetIsBot(fernTestValueIsBot)
 
 		// Assert - object with explicitly set field can be marshaled/unmarshaled
 		bytes, err := json.Marshal(obj)

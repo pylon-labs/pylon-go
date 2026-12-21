@@ -5,10 +5,12 @@ package client
 import (
 	core "github.com/pylon-labs/pylon-go/core"
 	internal "github.com/pylon-labs/pylon-go/internal"
+	grades "github.com/pylon-labs/pylon-go/qa/grades"
 	scores "github.com/pylon-labs/pylon-go/qa/scores"
 )
 
 type Client struct {
+	Grades *grades.Client
 	Scores *scores.Client
 
 	options *core.RequestOptions
@@ -18,6 +20,7 @@ type Client struct {
 
 func NewClient(options *core.RequestOptions) *Client {
 	return &Client{
+		Grades:  grades.NewClient(options),
 		Scores:  scores.NewClient(options),
 		options: options,
 		baseURL: options.BaseURL,

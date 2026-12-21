@@ -227,6 +227,52 @@ func (r *RawClient) Update(
 	}, nil
 }
 
+func (r *RawClient) PublishTranslations(
+	ctx context.Context,
+	request *knowledgebases.KnowledgeBasesArticlesPublishTranslationsRequest,
+	opts ...option.RequestOption,
+) (*core.Response[*pylon.PublishArticleTranslationsResponseBody], error) {
+	options := core.NewRequestOptions(opts...)
+	baseURL := internal.ResolveBaseURL(
+		options.BaseURL,
+		r.baseURL,
+		"https://api.usepylon.com",
+	)
+	endpointURL := internal.EncodeURL(
+		baseURL+"/knowledge-bases/%v/articles/%v/publish-translations",
+		request.KnowledgeBaseID,
+		request.ArticleID,
+	)
+	headers := internal.MergeHeaders(
+		r.options.ToHeader(),
+		options.ToHeader(),
+	)
+	var response *pylon.PublishArticleTranslationsResponseBody
+	raw, err := r.caller.Call(
+		ctx,
+		&internal.CallParams{
+			URL:             endpointURL,
+			Method:          http.MethodPost,
+			Headers:         headers,
+			MaxAttempts:     options.MaxAttempts,
+			DisableRetries:  true,
+			BodyProperties:  options.BodyProperties,
+			QueryParameters: options.QueryParameters,
+			Client:          options.HTTPClient,
+			Response:        &response,
+			ErrorDecoder:    internal.NewErrorDecoder(knowledgebases.ErrorCodes),
+		},
+	)
+	if err != nil {
+		return nil, err
+	}
+	return &core.Response[*pylon.PublishArticleTranslationsResponseBody]{
+		StatusCode: raw.StatusCode,
+		Header:     raw.Header,
+		Body:       response,
+	}, nil
+}
+
 func (r *RawClient) RequestReview(
 	ctx context.Context,
 	request *knowledgebases.KnowledgeBasesArticlesRequestReviewRequest,

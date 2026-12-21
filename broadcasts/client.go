@@ -68,7 +68,7 @@ func (c *Client) Create(
 
 // Returns a broadcast summary in any lifecycle state. Recurring/series steps, branching, enrollment rules, and dynamic audience rules are not exposed. Explicit recipient IDs and the parent message are not a complete campaign definition. This endpoint never modifies or sends a broadcast.
 //
-// **Rate limit:** 300 requests per minute
+// **Rate limit:** 600 requests per minute
 //
 // Example:
 //
@@ -85,6 +85,66 @@ func (c *Client) Get(
 	opts ...option.RequestOption,
 ) (*pylon.GetBroadcastResponseBody, error) {
 	response, err := c.WithRawResponse.Get(
+		ctx,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// Partially updates a draft or scheduled send-once email or Slack/Teams broadcast. Omitted fields preserve their saved values; recipient arrays replace the selection. Set scheduled_for to a future timestamp to schedule/reschedule, or null to cancel. Updates are atomic and never send immediately. Recurring, series, Telegram, imported/filter audiences, attachments, and advanced sender settings are not supported. Delivery already in progress cannot be edited. A stale expected_revision returns 409 without changes. After a timeout, read GetBroadcast to check the saved state before deciding whether another update is needed.
+//
+// **Rate limit:** 30 requests per minute
+//
+// Example:
+//
+//	request := &pylon.BroadcastsUpdateRequest{
+//	    ID: "id",
+//	    ExpectedRevision: "expected_revision",
+//	}
+//	client.Broadcasts.Update(
+//	    context.TODO(),
+//	    request,
+//	)
+func (c *Client) Update(
+	ctx context.Context,
+	request *pylon.BroadcastsUpdateRequest,
+	opts ...option.RequestOption,
+) (*pylon.MutateBroadcastResponseBody, error) {
+	response, err := c.WithRawResponse.Update(
+		ctx,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// Queues the saved unscheduled draft for immediate asynchronous delivery. Only supported send-once email and Slack/Teams drafts can be sent; recurring, series and Telegram are rejected. Choose a valid sender and explicit recipients first. Cancel any existing schedule before sending. Check GetBroadcast for delivery state. A stale expected_revision or a draft already queued for delivery returns 409. After a timeout, read GetBroadcast to check whether the send was accepted; never create another broadcast solely because a response was lost.
+//
+// **Rate limit:** 30 requests per minute
+//
+// Example:
+//
+//	request := &pylon.BroadcastsSendRequest{
+//	    BroadcastID: "id",
+//	    ExpectedRevision: "expected_revision",
+//	}
+//	client.Broadcasts.Send(
+//	    context.TODO(),
+//	    request,
+//	)
+func (c *Client) Send(
+	ctx context.Context,
+	request *pylon.BroadcastsSendRequest,
+	opts ...option.RequestOption,
+) (*pylon.MutateBroadcastResponseBody, error) {
+	response, err := c.WithRawResponse.Send(
 		ctx,
 		request,
 		opts...,
