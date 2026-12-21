@@ -672,15 +672,16 @@ var (
 	userFieldEmail         = big.NewInt(1 << 1)
 	userFieldEmails        = big.NewInt(1 << 2)
 	userFieldID            = big.NewInt(1 << 3)
-	userFieldIsDeactivated = big.NewInt(1 << 4)
-	userFieldName          = big.NewInt(1 << 5)
-	userFieldRole          = big.NewInt(1 << 6)
-	userFieldRoleID        = big.NewInt(1 << 7)
-	userFieldRoleIDs       = big.NewInt(1 << 8)
-	userFieldRoles         = big.NewInt(1 << 9)
-	userFieldSkills        = big.NewInt(1 << 10)
-	userFieldStatus        = big.NewInt(1 << 11)
-	userFieldUpdatedAt     = big.NewInt(1 << 12)
+	userFieldIsBot         = big.NewInt(1 << 4)
+	userFieldIsDeactivated = big.NewInt(1 << 5)
+	userFieldName          = big.NewInt(1 << 6)
+	userFieldRole          = big.NewInt(1 << 7)
+	userFieldRoleID        = big.NewInt(1 << 8)
+	userFieldRoleIDs       = big.NewInt(1 << 9)
+	userFieldRoles         = big.NewInt(1 << 10)
+	userFieldSkills        = big.NewInt(1 << 11)
+	userFieldStatus        = big.NewInt(1 << 12)
+	userFieldUpdatedAt     = big.NewInt(1 << 13)
 )
 
 // userNullableFields maps the wire names of User's nullable fields (required or optional) to their field bits.
@@ -701,6 +702,8 @@ type User struct {
 	Emails []string `json:"emails,omitempty" url:"emails,omitempty"`
 	// The ID of the user.
 	ID string `json:"id" url:"id"`
+	// Whether the user is a non-human bot, AI support agent, or API account rather than a human teammate.
+	IsBot bool `json:"is_bot" url:"is_bot"`
 	// Whether the user is deactivated.
 	IsDeactivated bool `json:"is_deactivated" url:"is_deactivated"`
 	// The name of the user.
@@ -753,6 +756,13 @@ func (u *User) GetID() string {
 		return ""
 	}
 	return u.ID
+}
+
+func (u *User) GetIsBot() bool {
+	if u == nil {
+		return false
+	}
+	return u.IsBot
 }
 
 func (u *User) GetIsDeactivated() bool {
@@ -860,6 +870,13 @@ func (u *User) SetEmails(emails []string) {
 func (u *User) SetID(id string) {
 	u.ID = id
 	u.require(userFieldID)
+}
+
+// SetIsBot sets the IsBot field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *User) SetIsBot(isBot bool) {
+	u.IsBot = isBot
+	u.require(userFieldIsBot)
 }
 
 // SetIsDeactivated sets the IsDeactivated field and marks it as non-optional;

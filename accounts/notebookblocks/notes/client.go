@@ -38,7 +38,7 @@ func NewClient(options *core.RequestOptions) *Client {
 
 // Returns notes from a specific Notes block in an account notebook.
 //
-// **Rate limit:** 300 requests per minute
+// **Rate limit:** 600 requests per minute
 //
 // Example:
 //
@@ -116,7 +116,7 @@ func (c *Client) List(
 
 // Creates a note in a specific Notes block in an account notebook.
 //
-// **Rate limit:** 120 requests per minute
+// **Rate limit:** 180 requests per minute
 //
 // Example:
 //

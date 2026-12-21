@@ -534,3 +534,38 @@ func TestIssuesSnoozeWithWireMock(
 	require.NoError(t, invocationErr, "Client method call should succeed")
 	VerifyRequestCount(t, "TestIssuesSnoozeWithWireMock", "POST", "/issues/id/snooze", nil, 1)
 }
+
+func TestIssuesCreateDraftWithWireMock(
+	t *testing.T,
+) {
+	WireMockBaseURL := os.Getenv("WIREMOCK_URL")
+	if WireMockBaseURL == "" {
+		WireMockBaseURL = "http://localhost:8080"
+	}
+	client := client.NewClient(
+		option.WithBaseURL(WireMockBaseURL),
+		option.WithToken("test-token"),
+	)
+	request := &pylon.IssuesCreateDraftRequest{
+		AccountID: "acc_123",
+		BodyHTML:  "<p>Subscriptions grew 12% this week.</p>",
+		Title:     "Campaign results",
+		UserID: pylon.String(
+			"user_123",
+		),
+		DestinationMetadata: &pylon.CreateDraftIssuesRequestDestinationMetadata{
+			Destination:    pylon.CreateDraftIssuesRequestDestinationMetadataDestinationSlack,
+			SlackChannelID: "C0123456789",
+		},
+	}
+	_, invocationErr := client.Issues.CreateDraft(
+		context.TODO(),
+		request,
+		option.WithHTTPHeader(
+			http.Header{"X-Test-Id": []string{"TestIssuesCreateDraftWithWireMock"}},
+		),
+	)
+
+	require.NoError(t, invocationErr, "Client method call should succeed")
+	VerifyRequestCount(t, "TestIssuesCreateDraftWithWireMock", "POST", "/issues", nil, 1)
+}

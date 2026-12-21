@@ -37,7 +37,7 @@ func NewClient(options *core.RequestOptions) *Client {
 
 // Returns all comments for a task, ordered by creation time.
 //
-// **Rate limit:** 300 requests per minute
+// **Rate limit:** 600 requests per minute
 //
 // Example:
 //
@@ -66,7 +66,7 @@ func (c *Client) List(
 
 // Creates a new comment on a task. The authenticated user is the author.
 //
-// **Rate limit:** 120 requests per minute
+// **Rate limit:** 180 requests per minute
 //
 // Example:
 //
@@ -126,7 +126,7 @@ func (c *Client) Delete(
 
 // Updates an existing comment. Only the original author can update their comment.
 //
-// **Rate limit:** 120 requests per minute
+// **Rate limit:** 180 requests per minute
 //
 // Example:
 //

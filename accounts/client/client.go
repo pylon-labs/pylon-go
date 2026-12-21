@@ -52,7 +52,7 @@ func NewClient(options *core.RequestOptions) *Client {
 
 // Returns a paginated list of accounts for the organization.
 //
-// **Rate limit:** 300 requests per minute
+// **Rate limit:** 600 requests per minute
 //
 // Example:
 //
@@ -274,7 +274,7 @@ func (c *Client) Merge(
 // - `external_ids`
 // - `owner_id`
 //
-// **Rate limit:** 120 requests per minute
+// **Rate limit:** 240 requests per minute
 //
 // Example:
 //
@@ -301,7 +301,7 @@ func (c *Client) Search(
 
 // Returns a single account by ID or external ID.
 //
-// **Rate limit:** 300 requests per minute
+// **Rate limit:** 600 requests per minute
 //
 // Example:
 //
@@ -328,7 +328,7 @@ func (c *Client) Get(
 	return response.Body, nil
 }
 
-// Permanently deletes an account by ID or external ID.
+// Permanently deletes an account by ID or external ID. With `erase`, the account's personal data is erased in the background before the account is deleted.
 //
 // **Rate limit:** 30 requests per minute
 //
@@ -359,7 +359,7 @@ func (c *Client) Delete(
 
 // Updates an existing account by ID or external ID. Only provided fields are modified.
 //
-// **Rate limit:** 300 requests per minute
+// **Rate limit:** 450 requests per minute
 //
 // Example:
 //
@@ -388,7 +388,7 @@ func (c *Client) Update(
 
 // Returns the files uploaded to an account, newest first, by account ID or external ID.
 //
-// **Rate limit:** 300 requests per minute
+// **Rate limit:** 600 requests per minute
 //
 // Example:
 //

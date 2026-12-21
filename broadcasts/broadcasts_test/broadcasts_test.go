@@ -131,3 +131,57 @@ func TestBroadcastsGetWithWireMock(
 	require.NoError(t, invocationErr, "Client method call should succeed")
 	VerifyRequestCount(t, "TestBroadcastsGetWithWireMock", "GET", "/broadcasts/id", nil, 1)
 }
+
+func TestBroadcastsUpdateWithWireMock(
+	t *testing.T,
+) {
+	WireMockBaseURL := os.Getenv("WIREMOCK_URL")
+	if WireMockBaseURL == "" {
+		WireMockBaseURL = "http://localhost:8080"
+	}
+	client := client.NewClient(
+		option.WithBaseURL(WireMockBaseURL),
+		option.WithToken("test-token"),
+	)
+	request := &pylon.BroadcastsUpdateRequest{
+		ID:               "id",
+		ExpectedRevision: "expected_revision",
+	}
+	_, invocationErr := client.Broadcasts.Update(
+		context.TODO(),
+		request,
+		option.WithHTTPHeader(
+			http.Header{"X-Test-Id": []string{"TestBroadcastsUpdateWithWireMock"}},
+		),
+	)
+
+	require.NoError(t, invocationErr, "Client method call should succeed")
+	VerifyRequestCount(t, "TestBroadcastsUpdateWithWireMock", "PATCH", "/broadcasts/id", nil, 1)
+}
+
+func TestBroadcastsSendWithWireMock(
+	t *testing.T,
+) {
+	WireMockBaseURL := os.Getenv("WIREMOCK_URL")
+	if WireMockBaseURL == "" {
+		WireMockBaseURL = "http://localhost:8080"
+	}
+	client := client.NewClient(
+		option.WithBaseURL(WireMockBaseURL),
+		option.WithToken("test-token"),
+	)
+	request := &pylon.BroadcastsSendRequest{
+		BroadcastID:      "id",
+		ExpectedRevision: "expected_revision",
+	}
+	_, invocationErr := client.Broadcasts.Send(
+		context.TODO(),
+		request,
+		option.WithHTTPHeader(
+			http.Header{"X-Test-Id": []string{"TestBroadcastsSendWithWireMock"}},
+		),
+	)
+
+	require.NoError(t, invocationErr, "Client method call should succeed")
+	VerifyRequestCount(t, "TestBroadcastsSendWithWireMock", "POST", "/broadcasts/id/send", nil, 1)
+}

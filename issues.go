@@ -170,7 +170,7 @@ type IssuesCreateRequest struct {
 	// Timestamp of when the issue was created. If not specified, the current time will be used. (RFC3339)
 	CreatedAt *time.Time `json:"created_at,omitempty" url:"-"`
 	// An array of custom fields to be used on this issue.
-	CustomFields []*CustomFieldValue `json:"custom_fields,omitempty" url:"-"`
+	CustomFields []*CreateIssueCustomField `json:"custom_fields,omitempty" url:"-"`
 	// The ID of a custom issue source (created in the App Directory under Chat > Add Custom Chat App). Sets the issue source to the custom source's slug. Use this for channels Pylon doesn't natively support (e.g. WeChat). Cannot be combined with destination_metadata.
 	CustomIssueSourceID *string `json:"custom_issue_source_id,omitempty" url:"-"`
 	// Whether the issue should be visible in the customer portal. When destination is "customer_portal", this is set to true and cannot be false.
@@ -196,7 +196,7 @@ type IssuesCreateRequest struct {
 	Title string `json:"title" url:"-"`
 	// Set to "ticket" to create the issue as a ticket. Issues with destination "slack" are otherwise created as conversations so that new top-level channel messages can be grouped into them; all other issues are created as tickets.
 	Type *CreateIssueRequestType `json:"type,omitempty" url:"-"`
-	// The internal Pylon user to attribute the first message to. This does not assign the user as the requester. Only one of user_id or contact_id can be provided. If neither is set, the API token's user is used. A token that acts as a non-admin teammate may only use that teammate's own ID.
+	// For drafts, the owner must be an active human teammate with issue write access on the account. Defaults to the token's human user. Service and unlinked tokens must specify user_id. For immediate creation, the internal Pylon user to attribute the first message to. This does not assign the user as the requester. Only one of user_id or contact_id can be provided. If neither is set, the API token's user is used. A token that acts as a non-admin teammate may only use that teammate's own ID.
 	UserID *string `json:"user_id,omitempty" url:"-"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
@@ -263,7 +263,7 @@ func (i *IssuesCreateRequest) SetCreatedAt(createdAt *time.Time) {
 
 // SetCustomFields sets the CustomFields field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (i *IssuesCreateRequest) SetCustomFields(customFields []*CustomFieldValue) {
+func (i *IssuesCreateRequest) SetCustomFields(customFields []*CreateIssueCustomField) {
 	i.CustomFields = customFields
 	i.require(issuesCreateRequestFieldCustomFields)
 }
@@ -369,6 +369,7 @@ func (i *IssuesCreateRequest) SetUserID(userID *string) {
 func (i *IssuesCreateRequest) UnmarshalJSON(data []byte) error {
 	type embed IssuesCreateRequest
 	var body = struct {
+		Draft json.RawMessage `json:"draft"`
 		embed
 		CreatedAt *internal.DateTime `json:"created_at,omitempty"`
 	}{
@@ -376,6 +377,9 @@ func (i *IssuesCreateRequest) UnmarshalJSON(data []byte) error {
 	}
 	if err := json.Unmarshal(data, &body); err != nil {
 		return err
+	}
+	if len(body.Draft) > 0 && string(body.Draft) != "false" {
+		return fmt.Errorf("use issues.CreateDraft() for draft: true")
 	}
 	*i = IssuesCreateRequest(body.embed)
 	i.CreatedAt = body.CreatedAt.TimePtr()
@@ -459,6 +463,192 @@ func (i *IssuesCreateAiResponseRequest) MarshalJSON() ([]byte, error) {
 		embed
 	}{
 		embed: embed(*i),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, i.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+var (
+	issuesCreateDraftRequestFieldAccountID             = big.NewInt(1 << 0)
+	issuesCreateDraftRequestFieldAssigneeID            = big.NewInt(1 << 1)
+	issuesCreateDraftRequestFieldAttachmentURLs        = big.NewInt(1 << 2)
+	issuesCreateDraftRequestFieldBodyHTML              = big.NewInt(1 << 3)
+	issuesCreateDraftRequestFieldCustomFields          = big.NewInt(1 << 4)
+	issuesCreateDraftRequestFieldCustomerPortalVisible = big.NewInt(1 << 5)
+	issuesCreateDraftRequestFieldPriority              = big.NewInt(1 << 6)
+	issuesCreateDraftRequestFieldRequesterEmail        = big.NewInt(1 << 7)
+	issuesCreateDraftRequestFieldRequesterID           = big.NewInt(1 << 8)
+	issuesCreateDraftRequestFieldTags                  = big.NewInt(1 << 9)
+	issuesCreateDraftRequestFieldTeamID                = big.NewInt(1 << 10)
+	issuesCreateDraftRequestFieldTitle                 = big.NewInt(1 << 11)
+	issuesCreateDraftRequestFieldUserID                = big.NewInt(1 << 12)
+	issuesCreateDraftRequestFieldDestinationMetadata   = big.NewInt(1 << 13)
+)
+
+type IssuesCreateDraftRequest struct {
+	// The account that this issue belongs to. If requester_id is also provided, the requester must belong to this account. If requester_email is provided, the contact is found or created in this account.
+	AccountID string `json:"account_id" url:"-"`
+	// The user the issue should be assigned to.
+	AssigneeID *string `json:"assignee_id,omitempty" url:"-"`
+	// URLs of files to attach to the issue's first message.
+	AttachmentURLs []string `json:"attachment_urls,omitempty" url:"-"`
+	// The HTML content of the body of the issue.
+	BodyHTML string `json:"body_html" url:"-"`
+	// An array of custom fields to be used on this issue.
+	CustomFields []*CreateIssueCustomField `json:"custom_fields,omitempty" url:"-"`
+	// Whether the issue should be visible in the customer portal. When destination is "customer_portal", this is set to true and cannot be false.
+	CustomerPortalVisible *bool `json:"customer_portal_visible,omitempty" url:"-"`
+	// The priority of the issue. Can be one of: urgent, high, medium, or low.
+	Priority *CreateDraftIssuesRequestPriority `json:"priority,omitempty" url:"-"`
+	// Email of an existing requester on this account.
+	RequesterEmail *string `json:"requester_email,omitempty" url:"-"`
+	// The customer this issue is for. Sets the "Requester" shown in the issue sidebar but does not control who authored the first message. If account_id is omitted, the requester's primary account is used when available. If requester_email is also provided, requester_id takes precedence.
+	RequesterID *string `json:"requester_id,omitempty" url:"-"`
+	// An array of strings to use as tags on this issue. If provided, the issue tags will be updated to the given tags.
+	Tags []string `json:"tags,omitempty" url:"-"`
+	// The ID of the team this issue should be assigned to.
+	TeamID *string `json:"team_id,omitempty" url:"-"`
+	// The title of the issue.
+	Title string `json:"title" url:"-"`
+	// Draft owner. Required for service and unlinked tokens.
+	UserID              *string                                      `json:"user_id,omitempty" url:"-"`
+	DestinationMetadata *CreateDraftIssuesRequestDestinationMetadata `json:"destination_metadata" url:"-"`
+	draft               bool
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (i *IssuesCreateDraftRequest) Draft() bool {
+	return true
+}
+
+func (i *IssuesCreateDraftRequest) require(field *big.Int) {
+	next := new(big.Int)
+	if i.explicitFields != nil {
+		next.Set(i.explicitFields)
+	}
+	next.Or(next, field)
+	i.explicitFields = next
+}
+
+// SetAccountID sets the AccountID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *IssuesCreateDraftRequest) SetAccountID(accountID string) {
+	i.AccountID = accountID
+	i.require(issuesCreateDraftRequestFieldAccountID)
+}
+
+// SetAssigneeID sets the AssigneeID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *IssuesCreateDraftRequest) SetAssigneeID(assigneeID *string) {
+	i.AssigneeID = assigneeID
+	i.require(issuesCreateDraftRequestFieldAssigneeID)
+}
+
+// SetAttachmentURLs sets the AttachmentURLs field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *IssuesCreateDraftRequest) SetAttachmentURLs(attachmentURLs []string) {
+	i.AttachmentURLs = attachmentURLs
+	i.require(issuesCreateDraftRequestFieldAttachmentURLs)
+}
+
+// SetBodyHTML sets the BodyHTML field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *IssuesCreateDraftRequest) SetBodyHTML(bodyHTML string) {
+	i.BodyHTML = bodyHTML
+	i.require(issuesCreateDraftRequestFieldBodyHTML)
+}
+
+// SetCustomFields sets the CustomFields field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *IssuesCreateDraftRequest) SetCustomFields(customFields []*CreateIssueCustomField) {
+	i.CustomFields = customFields
+	i.require(issuesCreateDraftRequestFieldCustomFields)
+}
+
+// SetCustomerPortalVisible sets the CustomerPortalVisible field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *IssuesCreateDraftRequest) SetCustomerPortalVisible(customerPortalVisible *bool) {
+	i.CustomerPortalVisible = customerPortalVisible
+	i.require(issuesCreateDraftRequestFieldCustomerPortalVisible)
+}
+
+// SetPriority sets the Priority field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *IssuesCreateDraftRequest) SetPriority(priority *CreateDraftIssuesRequestPriority) {
+	i.Priority = priority
+	i.require(issuesCreateDraftRequestFieldPriority)
+}
+
+// SetRequesterEmail sets the RequesterEmail field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *IssuesCreateDraftRequest) SetRequesterEmail(requesterEmail *string) {
+	i.RequesterEmail = requesterEmail
+	i.require(issuesCreateDraftRequestFieldRequesterEmail)
+}
+
+// SetRequesterID sets the RequesterID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *IssuesCreateDraftRequest) SetRequesterID(requesterID *string) {
+	i.RequesterID = requesterID
+	i.require(issuesCreateDraftRequestFieldRequesterID)
+}
+
+// SetTags sets the Tags field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *IssuesCreateDraftRequest) SetTags(tags []string) {
+	i.Tags = tags
+	i.require(issuesCreateDraftRequestFieldTags)
+}
+
+// SetTeamID sets the TeamID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *IssuesCreateDraftRequest) SetTeamID(teamID *string) {
+	i.TeamID = teamID
+	i.require(issuesCreateDraftRequestFieldTeamID)
+}
+
+// SetTitle sets the Title field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *IssuesCreateDraftRequest) SetTitle(title string) {
+	i.Title = title
+	i.require(issuesCreateDraftRequestFieldTitle)
+}
+
+// SetUserID sets the UserID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *IssuesCreateDraftRequest) SetUserID(userID *string) {
+	i.UserID = userID
+	i.require(issuesCreateDraftRequestFieldUserID)
+}
+
+// SetDestinationMetadata sets the DestinationMetadata field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *IssuesCreateDraftRequest) SetDestinationMetadata(destinationMetadata *CreateDraftIssuesRequestDestinationMetadata) {
+	i.DestinationMetadata = destinationMetadata
+	i.require(issuesCreateDraftRequestFieldDestinationMetadata)
+}
+
+func (i *IssuesCreateDraftRequest) UnmarshalJSON(data []byte) error {
+	type unmarshaler IssuesCreateDraftRequest
+	var body unmarshaler
+	if err := json.Unmarshal(data, &body); err != nil {
+		return err
+	}
+	*i = IssuesCreateDraftRequest(body)
+	i.draft = true
+	return nil
+}
+
+func (i *IssuesCreateDraftRequest) MarshalJSON() ([]byte, error) {
+	type embed IssuesCreateDraftRequest
+	var marshaler = struct {
+		embed
+		Draft bool `json:"draft"`
+	}{
+		embed: embed(*i),
+		Draft: true,
 	}
 	explicitMarshaler := internal.HandleExplicitFields(marshaler, i.explicitFields)
 	return json.Marshal(explicitMarshaler)
@@ -1083,14 +1273,15 @@ func (i *IssuesMergeRequest) MarshalJSON() ([]byte, error) {
 }
 
 var (
-	issuesReplyRequestFieldIssueID        = big.NewInt(1 << 0)
-	issuesReplyRequestFieldAttachmentURLs = big.NewInt(1 << 1)
-	issuesReplyRequestFieldBodyHTML       = big.NewInt(1 << 2)
-	issuesReplyRequestFieldContactID      = big.NewInt(1 << 3)
-	issuesReplyRequestFieldCustomSource   = big.NewInt(1 << 4)
-	issuesReplyRequestFieldEmailInfo      = big.NewInt(1 << 5)
-	issuesReplyRequestFieldMessageID      = big.NewInt(1 << 6)
-	issuesReplyRequestFieldUserID         = big.NewInt(1 << 7)
+	issuesReplyRequestFieldIssueID                 = big.NewInt(1 << 0)
+	issuesReplyRequestFieldAttachmentURLs          = big.NewInt(1 << 1)
+	issuesReplyRequestFieldBodyHTML                = big.NewInt(1 << 2)
+	issuesReplyRequestFieldContactID               = big.NewInt(1 << 3)
+	issuesReplyRequestFieldCustomSource            = big.NewInt(1 << 4)
+	issuesReplyRequestFieldDisallowStateTransition = big.NewInt(1 << 5)
+	issuesReplyRequestFieldEmailInfo               = big.NewInt(1 << 6)
+	issuesReplyRequestFieldMessageID               = big.NewInt(1 << 7)
+	issuesReplyRequestFieldUserID                  = big.NewInt(1 << 8)
 )
 
 type IssuesReplyRequest struct {
@@ -1101,9 +1292,11 @@ type IssuesReplyRequest struct {
 	// The body of the message in HTML.
 	BodyHTML string `json:"body_html" url:"-"`
 	// Optional contact ID to post the message as. Only one of user_id or contact_id can be provided.
-	ContactID    *string                    `json:"contact_id,omitempty" url:"-"`
-	CustomSource *CustomSourceInfo          `json:"custom_source,omitempty" url:"-"`
-	EmailInfo    *CreateIssueReplyEmailInfo `json:"email_info,omitempty" url:"-"`
+	ContactID    *string           `json:"contact_id,omitempty" url:"-"`
+	CustomSource *CustomSourceInfo `json:"custom_source,omitempty" url:"-"`
+	// Set to true to send this reply without automatically changing the issue's status. Triggers can still change the status. Defaults to false.
+	DisallowStateTransition *bool                      `json:"disallow_state_transition,omitempty" url:"-"`
+	EmailInfo               *CreateIssueReplyEmailInfo `json:"email_info,omitempty" url:"-"`
 	// The top-level Pylon message ID to reply to, from the `id` field returned by GET /issues/{id}/messages. The message must belong to the issue in the request path and must be customer-visible, not an internal note. This selects the external conversation or thread where the reply is delivered. For email, it also sets the In-Reply-To and References chain. Do not use a provider-specific message ID or email_info.message_id.
 	MessageID string `json:"message_id" url:"-"`
 	// Optional user ID to post the message as. Only one of user_id or contact_id can be provided. A token that acts as a non-admin teammate may only use that teammate's own ID.
@@ -1155,6 +1348,13 @@ func (i *IssuesReplyRequest) SetContactID(contactID *string) {
 func (i *IssuesReplyRequest) SetCustomSource(customSource *CustomSourceInfo) {
 	i.CustomSource = customSource
 	i.require(issuesReplyRequestFieldCustomSource)
+}
+
+// SetDisallowStateTransition sets the DisallowStateTransition field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *IssuesReplyRequest) SetDisallowStateTransition(disallowStateTransition *bool) {
+	i.DisallowStateTransition = disallowStateTransition
+	i.require(issuesReplyRequestFieldDisallowStateTransition)
 }
 
 // SetEmailInfo sets the EmailInfo field and marks it as non-optional;
@@ -1593,6 +1793,128 @@ func (c *CreateIssueAiResponseResponseBody) String() string {
 }
 
 var (
+	createIssueCustomFieldFieldSlug   = big.NewInt(1 << 0)
+	createIssueCustomFieldFieldValue  = big.NewInt(1 << 1)
+	createIssueCustomFieldFieldValues = big.NewInt(1 << 2)
+)
+
+// A custom field value to set. Custom fields not listed in a write request are left unchanged.
+type CreateIssueCustomField struct {
+	// The slug of the custom field.
+	Slug string `json:"slug" url:"slug"`
+	// The value of the custom field. Only to be used for single-valued custom fields. If unset, the custom field will be unset. If the custom field is a select field, the value must be the select option slug, which you can find from the GET /custom-fields endpoint. If the custom field is a relationship field, the value must be the related object ID. If the custom field is a date or datetime field, the value must be an RFC3339 timestamp, such as 2026-01-31T00:00:00Z.
+	Value *string `json:"value,omitempty" url:"value,omitempty"`
+	// The values of the custom field. Only to be used for multi-valued custom fields (ex. multiselect). Replaces the full selection; it does not add to or remove from the existing values. If unset, the custom field will be unset. If the custom field is a multiselect field, the values must be the select option slugs which you can find from the GET /custom-fields endpoint.
+	Values []string `json:"values,omitempty" url:"values,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *CreateIssueCustomField) GetSlug() string {
+	if c == nil {
+		return ""
+	}
+	return c.Slug
+}
+
+func (c *CreateIssueCustomField) GetValue() *string {
+	if c == nil {
+		return nil
+	}
+	return c.Value
+}
+
+func (c *CreateIssueCustomField) GetValues() []string {
+	if c == nil {
+		return nil
+	}
+	return c.Values
+}
+
+func (c *CreateIssueCustomField) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *CreateIssueCustomField) require(field *big.Int) {
+	next := new(big.Int)
+	if c.explicitFields != nil {
+		next.Set(c.explicitFields)
+	}
+	next.Or(next, field)
+	c.explicitFields = next
+}
+
+// SetSlug sets the Slug field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreateIssueCustomField) SetSlug(slug string) {
+	c.Slug = slug
+	c.require(createIssueCustomFieldFieldSlug)
+}
+
+// SetValue sets the Value field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreateIssueCustomField) SetValue(value *string) {
+	c.Value = value
+	c.require(createIssueCustomFieldFieldValue)
+}
+
+// SetValues sets the Values field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreateIssueCustomField) SetValues(values []string) {
+	c.Values = values
+	c.require(createIssueCustomFieldFieldValues)
+}
+
+func (c *CreateIssueCustomField) UnmarshalJSON(data []byte) error {
+	type unmarshaler CreateIssueCustomField
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*c = CreateIssueCustomField(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *CreateIssueCustomField) MarshalJSON() ([]byte, error) {
+	type embed CreateIssueCustomField
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *CreateIssueCustomField) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
 	createIssueDraftReplyResponseBodyFieldData      = big.NewInt(1 << 0)
 	createIssueDraftReplyResponseBodyFieldRequestID = big.NewInt(1 << 1)
 )
@@ -1846,6 +2168,212 @@ func (c *CreateIssueDraftReplyResponseData) MarshalJSON() ([]byte, error) {
 }
 
 func (c *CreateIssueDraftReplyResponseData) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
+	createIssueDraftResponseBodyFieldData      = big.NewInt(1 << 0)
+	createIssueDraftResponseBodyFieldRequestID = big.NewInt(1 << 1)
+)
+
+type CreateIssueDraftResponseBody struct {
+	Data      *CreateIssueDraftResponseData `json:"data" url:"data"`
+	RequestID string                        `json:"request_id" url:"request_id"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *CreateIssueDraftResponseBody) GetData() *CreateIssueDraftResponseData {
+	if c == nil {
+		return nil
+	}
+	return c.Data
+}
+
+func (c *CreateIssueDraftResponseBody) GetRequestID() string {
+	if c == nil {
+		return ""
+	}
+	return c.RequestID
+}
+
+func (c *CreateIssueDraftResponseBody) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *CreateIssueDraftResponseBody) require(field *big.Int) {
+	next := new(big.Int)
+	if c.explicitFields != nil {
+		next.Set(c.explicitFields)
+	}
+	next.Or(next, field)
+	c.explicitFields = next
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreateIssueDraftResponseBody) SetData(data *CreateIssueDraftResponseData) {
+	c.Data = data
+	c.require(createIssueDraftResponseBodyFieldData)
+}
+
+// SetRequestID sets the RequestID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreateIssueDraftResponseBody) SetRequestID(requestID string) {
+	c.RequestID = requestID
+	c.require(createIssueDraftResponseBodyFieldRequestID)
+}
+
+func (c *CreateIssueDraftResponseBody) UnmarshalJSON(data []byte) error {
+	type unmarshaler CreateIssueDraftResponseBody
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*c = CreateIssueDraftResponseBody(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *CreateIssueDraftResponseBody) MarshalJSON() ([]byte, error) {
+	type embed CreateIssueDraftResponseBody
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *CreateIssueDraftResponseBody) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
+	createIssueDraftResponseDataFieldID   = big.NewInt(1 << 0)
+	createIssueDraftResponseDataFieldLink = big.NewInt(1 << 1)
+)
+
+type CreateIssueDraftResponseData struct {
+	// The draft ID.
+	ID string `json:"id" url:"id"`
+	// Opens this draft in Create Issue for its owner.
+	Link string `json:"link" url:"link"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *CreateIssueDraftResponseData) GetID() string {
+	if c == nil {
+		return ""
+	}
+	return c.ID
+}
+
+func (c *CreateIssueDraftResponseData) GetLink() string {
+	if c == nil {
+		return ""
+	}
+	return c.Link
+}
+
+func (c *CreateIssueDraftResponseData) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *CreateIssueDraftResponseData) require(field *big.Int) {
+	next := new(big.Int)
+	if c.explicitFields != nil {
+		next.Set(c.explicitFields)
+	}
+	next.Or(next, field)
+	c.explicitFields = next
+}
+
+// SetID sets the ID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreateIssueDraftResponseData) SetID(id string) {
+	c.ID = id
+	c.require(createIssueDraftResponseDataFieldID)
+}
+
+// SetLink sets the Link field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreateIssueDraftResponseData) SetLink(link string) {
+	c.Link = link
+	c.require(createIssueDraftResponseDataFieldLink)
+}
+
+func (c *CreateIssueDraftResponseData) UnmarshalJSON(data []byte) error {
+	type unmarshaler CreateIssueDraftResponseData
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*c = CreateIssueDraftResponseData(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *CreateIssueDraftResponseData) MarshalJSON() ([]byte, error) {
+	type embed CreateIssueDraftResponseData
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *CreateIssueDraftResponseData) String() string {
 	if c == nil {
 		return "<nil>"
 	}
@@ -2851,20 +3379,22 @@ var (
 	destinationMetadataFieldFromSmsPhoneNumberID            = big.NewInt(1 << 6)
 	destinationMetadataFieldFromWhatsappPhoneNumber         = big.NewInt(1 << 7)
 	destinationMetadataFieldSlackChannelID                  = big.NewInt(1 << 8)
-	destinationMetadataFieldWhatsappAppID                   = big.NewInt(1 << 9)
-	destinationMetadataFieldWhatsappMessageTemplateLanguage = big.NewInt(1 << 10)
-	destinationMetadataFieldWhatsappMessageTemplateName     = big.NewInt(1 << 11)
+	destinationMetadataFieldTelegramChannelID               = big.NewInt(1 << 9)
+	destinationMetadataFieldToEmails                        = big.NewInt(1 << 10)
+	destinationMetadataFieldWhatsappAppID                   = big.NewInt(1 << 11)
+	destinationMetadataFieldWhatsappMessageTemplateLanguage = big.NewInt(1 << 12)
+	destinationMetadataFieldWhatsappMessageTemplateName     = big.NewInt(1 << 13)
 )
 
 // Specifies if/how communication will be delivered to the customer.
-// You can configure the issue to contact the requester via email, Slack, in-app chat, SMS, WhatsApp, make it available only in the customer portal, or keep it internal.
+// You can configure the issue to contact the requester via email, Slack, in-app chat, SMS, WhatsApp, Telegram, make it available only in the customer portal, or keep it internal.
 // If an external destination is specified, a message with the issue's BodyHTML will be delivered to the requester. The `customer_portal` destination requires Customer Portal to be enabled and creates a customer-visible message without external delivery.
 // To avoid contacting the requester, omit destination_metadata from the create-issue request or specify the `internal` destination.
 // If destination_metadata is provided, destination is required.
 type DestinationMetadata struct {
 	// The ID of the chat widget app to use for in-app chat.
 	ChatWidgetAppID *string `json:"chat_widget_app_id,omitempty" url:"chat_widget_app_id,omitempty"`
-	// The destination type of the issue. Can be "email", "slack", "in_app_chat", "customer_portal", "sms", "whatsapp", or "internal". Required when destination_metadata is provided. Use "customer_portal" for a customer-visible issue with no external delivery; Customer Portal must be enabled for the organization. To create an internal issue, omit destination_metadata or set this field to "internal".
+	// The destination type of the issue. Can be "email", "slack", "in_app_chat", "customer_portal", "sms", "whatsapp", "telegram", or "internal". Required when destination_metadata is provided. Use "telegram" to post the issue body into a Telegram chat linked to the issue's account; the issue needs an account with a linked Telegram chat and is sent as a Pylon user, so contact_id can't be used. Use "customer_portal" for a customer-visible issue with no external delivery; Customer Portal must be enabled for the organization. To create an internal issue, omit destination_metadata or set this field to "internal".
 	Destination DestinationMetadataDestination `json:"destination" url:"destination"`
 	// The email that emails to the requester will be sent from. You must configure an email app in Pylon with this address.
 	Email *string `json:"email,omitempty" url:"email,omitempty"`
@@ -2880,6 +3410,10 @@ type DestinationMetadata struct {
 	FromWhatsappPhoneNumber *string `json:"from_whatsapp_phone_number,omitempty" url:"from_whatsapp_phone_number,omitempty"`
 	// The ID of the Slack channel to start the conversation in, as returned in the account's `channels[].channel_id`. Only valid when destination is "slack". Must be a non-internal Slack channel connected to the issue's account. Defaults to the account's primary Slack channel.
 	SlackChannelID *string `json:"slack_channel_id,omitempty" url:"slack_channel_id,omitempty"`
+	// The ID of the Telegram chat to start the conversation in, as returned in the account's `channels[].channel_id`. Only valid when destination is "telegram". Must be a Telegram chat linked to the issue's account. Defaults to the account's linked Telegram chat.
+	TelegramChannelID *string `json:"telegram_channel_id,omitempty" url:"telegram_channel_id,omitempty"`
+	// Additional To addresses for the first email. Only valid when destination is "email". The requester stays first in To and remains the issue's requester. Omit this list or leave it empty to send only to the requester and any CC or BCC recipients. With a non-empty list, duplicate addresses are matched case-insensitively and kept once, in order of precedence from To to CC to BCC.
+	ToEmails []string `json:"to_emails,omitempty" url:"to_emails,omitempty"`
 	// The ID of the WhatsApp app to send messages from. Required if destination is "whatsapp" unless from_whatsapp_phone_number is provided. Deprecated: Use from_whatsapp_phone_number instead.
 	WhatsappAppID *string `json:"whatsapp_app_id,omitempty" url:"whatsapp_app_id,omitempty"`
 	// The language of the WhatsApp message template to use. Required if destination is "whatsapp".
@@ -2955,6 +3489,20 @@ func (d *DestinationMetadata) GetSlackChannelID() *string {
 		return nil
 	}
 	return d.SlackChannelID
+}
+
+func (d *DestinationMetadata) GetTelegramChannelID() *string {
+	if d == nil {
+		return nil
+	}
+	return d.TelegramChannelID
+}
+
+func (d *DestinationMetadata) GetToEmails() []string {
+	if d == nil {
+		return nil
+	}
+	return d.ToEmails
 }
 
 func (d *DestinationMetadata) GetWhatsappAppID() *string {
@@ -3057,6 +3605,20 @@ func (d *DestinationMetadata) SetSlackChannelID(slackChannelID *string) {
 	d.require(destinationMetadataFieldSlackChannelID)
 }
 
+// SetTelegramChannelID sets the TelegramChannelID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (d *DestinationMetadata) SetTelegramChannelID(telegramChannelID *string) {
+	d.TelegramChannelID = telegramChannelID
+	d.require(destinationMetadataFieldTelegramChannelID)
+}
+
+// SetToEmails sets the ToEmails field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (d *DestinationMetadata) SetToEmails(toEmails []string) {
+	d.ToEmails = toEmails
+	d.require(destinationMetadataFieldToEmails)
+}
+
 // SetWhatsappAppID sets the WhatsappAppID field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (d *DestinationMetadata) SetWhatsappAppID(whatsappAppID *string) {
@@ -3120,7 +3682,7 @@ func (d *DestinationMetadata) String() string {
 	return fmt.Sprintf("%#v", d)
 }
 
-// The destination type of the issue. Can be "email", "slack", "in_app_chat", "customer_portal", "sms", "whatsapp", or "internal". Required when destination_metadata is provided. Use "customer_portal" for a customer-visible issue with no external delivery; Customer Portal must be enabled for the organization. To create an internal issue, omit destination_metadata or set this field to "internal".
+// The destination type of the issue. Can be "email", "slack", "in_app_chat", "customer_portal", "sms", "whatsapp", "telegram", or "internal". Required when destination_metadata is provided. Use "telegram" to post the issue body into a Telegram chat linked to the issue's account; the issue needs an account with a linked Telegram chat and is sent as a Pylon user, so contact_id can't be used. Use "customer_portal" for a customer-visible issue with no external delivery; Customer Portal must be enabled for the organization. To create an internal issue, omit destination_metadata or set this field to "internal".
 type DestinationMetadataDestination string
 
 const (
@@ -3131,6 +3693,7 @@ const (
 	DestinationMetadataDestinationInternal       DestinationMetadataDestination = "internal"
 	DestinationMetadataDestinationSms            DestinationMetadataDestination = "sms"
 	DestinationMetadataDestinationWhatsapp       DestinationMetadataDestination = "whatsapp"
+	DestinationMetadataDestinationTelegram       DestinationMetadataDestination = "telegram"
 )
 
 func NewDestinationMetadataDestinationFromString(s string) (DestinationMetadataDestination, error) {
@@ -3149,6 +3712,8 @@ func NewDestinationMetadataDestinationFromString(s string) (DestinationMetadataD
 		return DestinationMetadataDestinationSms, nil
 	case "whatsapp":
 		return DestinationMetadataDestinationWhatsapp, nil
+	case "telegram":
+		return DestinationMetadataDestinationTelegram, nil
 	}
 	var t DestinationMetadataDestination
 	return "", fmt.Errorf("%s is not a valid %T", s, t)
@@ -4483,6 +5048,157 @@ func (u *UpdateIssuesResponseBody) String() string {
 		return value
 	}
 	return fmt.Sprintf("%#v", u)
+}
+
+var (
+	createDraftIssuesRequestDestinationMetadataFieldDestination    = big.NewInt(1 << 0)
+	createDraftIssuesRequestDestinationMetadataFieldSlackChannelID = big.NewInt(1 << 1)
+)
+
+type CreateDraftIssuesRequestDestinationMetadata struct {
+	Destination CreateDraftIssuesRequestDestinationMetadataDestination `json:"destination" url:"destination"`
+	// A Slack channel linked to the account.
+	SlackChannelID string `json:"slack_channel_id" url:"slack_channel_id"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *CreateDraftIssuesRequestDestinationMetadata) GetDestination() CreateDraftIssuesRequestDestinationMetadataDestination {
+	if c == nil {
+		return ""
+	}
+	return c.Destination
+}
+
+func (c *CreateDraftIssuesRequestDestinationMetadata) GetSlackChannelID() string {
+	if c == nil {
+		return ""
+	}
+	return c.SlackChannelID
+}
+
+func (c *CreateDraftIssuesRequestDestinationMetadata) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *CreateDraftIssuesRequestDestinationMetadata) require(field *big.Int) {
+	next := new(big.Int)
+	if c.explicitFields != nil {
+		next.Set(c.explicitFields)
+	}
+	next.Or(next, field)
+	c.explicitFields = next
+}
+
+// SetDestination sets the Destination field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreateDraftIssuesRequestDestinationMetadata) SetDestination(destination CreateDraftIssuesRequestDestinationMetadataDestination) {
+	c.Destination = destination
+	c.require(createDraftIssuesRequestDestinationMetadataFieldDestination)
+}
+
+// SetSlackChannelID sets the SlackChannelID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreateDraftIssuesRequestDestinationMetadata) SetSlackChannelID(slackChannelID string) {
+	c.SlackChannelID = slackChannelID
+	c.require(createDraftIssuesRequestDestinationMetadataFieldSlackChannelID)
+}
+
+func (c *CreateDraftIssuesRequestDestinationMetadata) UnmarshalJSON(data []byte) error {
+	type unmarshaler CreateDraftIssuesRequestDestinationMetadata
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*c = CreateDraftIssuesRequestDestinationMetadata(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *CreateDraftIssuesRequestDestinationMetadata) MarshalJSON() ([]byte, error) {
+	type embed CreateDraftIssuesRequestDestinationMetadata
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *CreateDraftIssuesRequestDestinationMetadata) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+type CreateDraftIssuesRequestDestinationMetadataDestination string
+
+const (
+	CreateDraftIssuesRequestDestinationMetadataDestinationSlack CreateDraftIssuesRequestDestinationMetadataDestination = "slack"
+)
+
+func NewCreateDraftIssuesRequestDestinationMetadataDestinationFromString(s string) (CreateDraftIssuesRequestDestinationMetadataDestination, error) {
+	switch s {
+	case "slack":
+		return CreateDraftIssuesRequestDestinationMetadataDestinationSlack, nil
+	}
+	var t CreateDraftIssuesRequestDestinationMetadataDestination
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (c CreateDraftIssuesRequestDestinationMetadataDestination) Ptr() *CreateDraftIssuesRequestDestinationMetadataDestination {
+	return &c
+}
+
+// The priority of the issue. Can be one of: urgent, high, medium, or low.
+type CreateDraftIssuesRequestPriority string
+
+const (
+	CreateDraftIssuesRequestPriorityUrgent CreateDraftIssuesRequestPriority = "urgent"
+	CreateDraftIssuesRequestPriorityHigh   CreateDraftIssuesRequestPriority = "high"
+	CreateDraftIssuesRequestPriorityMedium CreateDraftIssuesRequestPriority = "medium"
+	CreateDraftIssuesRequestPriorityLow    CreateDraftIssuesRequestPriority = "low"
+)
+
+func NewCreateDraftIssuesRequestPriorityFromString(s string) (CreateDraftIssuesRequestPriority, error) {
+	switch s {
+	case "urgent":
+		return CreateDraftIssuesRequestPriorityUrgent, nil
+	case "high":
+		return CreateDraftIssuesRequestPriorityHigh, nil
+	case "medium":
+		return CreateDraftIssuesRequestPriorityMedium, nil
+	case "low":
+		return CreateDraftIssuesRequestPriorityLow, nil
+	}
+	var t CreateDraftIssuesRequestPriority
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (c CreateDraftIssuesRequestPriority) Ptr() *CreateDraftIssuesRequestPriority {
+	return &c
 }
 
 // The priority of the issue. Can be one of: urgent, high, medium, or low.

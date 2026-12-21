@@ -37,7 +37,7 @@ func NewClient(options *core.RequestOptions) *Client {
 
 // Creates a parent or partner relationship for the account in the URL.
 //
-// **Rate limit:** 120 requests per minute
+// **Rate limit:** 180 requests per minute
 //
 // Example:
 //
@@ -68,7 +68,7 @@ func (c *Client) Create(
 
 // Returns the parent-child and partner-client relationships where the account is the child or client.
 //
-// **Rate limit:** 300 requests per minute
+// **Rate limit:** 600 requests per minute
 //
 // Example:
 //

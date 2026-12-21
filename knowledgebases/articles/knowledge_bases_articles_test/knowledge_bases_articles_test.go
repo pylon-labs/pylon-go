@@ -212,6 +212,33 @@ func TestKnowledgeBasesArticlesUpdateWithWireMock(
 	VerifyRequestCount(t, "TestKnowledgeBasesArticlesUpdateWithWireMock", "PATCH", "/knowledge-bases/id/articles/article_id", nil, 1)
 }
 
+func TestKnowledgeBasesArticlesPublishTranslationsWithWireMock(
+	t *testing.T,
+) {
+	WireMockBaseURL := os.Getenv("WIREMOCK_URL")
+	if WireMockBaseURL == "" {
+		WireMockBaseURL = "http://localhost:8080"
+	}
+	client := client.NewClient(
+		option.WithBaseURL(WireMockBaseURL),
+		option.WithToken("test-token"),
+	)
+	request := &knowledgebases.KnowledgeBasesArticlesPublishTranslationsRequest{
+		KnowledgeBaseID: "id",
+		ArticleID:       "article_id",
+	}
+	_, invocationErr := client.KnowledgeBases.Articles.PublishTranslations(
+		context.TODO(),
+		request,
+		option.WithHTTPHeader(
+			http.Header{"X-Test-Id": []string{"TestKnowledgeBasesArticlesPublishTranslationsWithWireMock"}},
+		),
+	)
+
+	require.NoError(t, invocationErr, "Client method call should succeed")
+	VerifyRequestCount(t, "TestKnowledgeBasesArticlesPublishTranslationsWithWireMock", "POST", "/knowledge-bases/id/articles/article_id/publish-translations", nil, 1)
+}
+
 func TestKnowledgeBasesArticlesRequestReviewWithWireMock(
 	t *testing.T,
 ) {

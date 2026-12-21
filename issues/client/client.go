@@ -55,7 +55,7 @@ func NewClient(options *core.RequestOptions) *Client {
 
 // Returns a paginated list of issues created within a required time range (max 365 days). Results are sorted by created_at, newest first. To filter on updated_at or other timestamps, use POST /issues/search.
 //
-// **Rate limit:** 30 requests per minute
+// **Rate limit:** 45 requests per minute
 //
 // Example:
 //
@@ -134,6 +134,8 @@ func (c *Client) List(
 // Creates a new issue and its first message. Requires either an account_id or requester information.
 //
 // Requester fields identify the customer, user_id or contact_id identifies the first-message author, and destination_metadata controls delivery. These choices are independent. If destination_metadata is omitted, the first message is an internal note and no customer is contacted. See the request-field descriptions and examples for destination-specific requirements.
+//
+// If WhatsApp rejects the template message sent to open a whatsapp-destination issue, the issue is not created and the response is HTTP 502 with code whatsapp_send_rejected. errors names the failed step and includes WhatsApp's error code and message, such as 131000.
 //
 // **Rate limit:** 30 requests per minute
 //
@@ -321,6 +323,12 @@ func (c *Client) Merge(
 // `number_of_child_issues` | `equals`, `greater_than`, `greater_than_or_equals`, `less_than`, `less_than_or_equals`, `is_set`, `is_unset` |
 // `created_in_channel_id` | `equals`, `in`, `not_in`, `string_contains`, `starts_with`, `ends_with`, `is_set`, `is_unset` |
 // `product_area` | `equals`, `in`, `not_in`, `is_set`, `is_unset` |
+// `first_response_breach_time` | `time_is_after`, `time_is_before`, `time_range`, `time_is_in_last`, `time_is_not_in_last`, `is_set`, `is_unset` |
+// `resolution_breach_time` | `time_is_after`, `time_is_before`, `time_range`, `time_is_in_last`, `time_is_not_in_last`, `is_set`, `is_unset` |
+// `is_first_response_breach` | `equals`, `in`, `not_in` |
+// `is_resolution_breach` | `equals`, `in`, `not_in` |
+// `ai_agent_has_been_assigned` | `equals`, `in`, `not_in` |
+// `ai_agent_has_escalated` | `equals`, `in`, `not_in` |
 //
 // ### Filter syntax and operators
 //
@@ -347,6 +355,9 @@ func (c *Client) Merge(
 // `parent_issue_group_id` | The ID of the issue group the issue belongs to. |
 // `product_area` | A product area slug, such as `billing`. |
 // `tags` | A tag name or ID. |
+// `is_first_response_breach`, `is_resolution_breach` | `true` or `false`. Evaluated against the issue's stored `first_response_breach_time` / `resolution_breach_time` columns, which can differ from the SLA-record-backed `first_response_breached` / `resolution_breached` response fields when an SLA policy is applied after the issue already received a first response or resolution. |
+// `ai_agent_has_been_assigned` | `true` or `false`. Matches issues an AI support agent has been assigned to. |
+// `ai_agent_has_escalated` | `true` or `false`. Matches issues an AI support agent escalated or handed off. |
 //
 // ### Messages, timestamps, and counts
 //
@@ -449,7 +460,7 @@ func (c *Client) Search(
 
 // Returns a single issue by ID or issue number.
 //
-// **Rate limit:** 300 requests per minute
+// **Rate limit:** 600 requests per minute
 //
 // Example:
 //
@@ -507,7 +518,7 @@ func (c *Client) Delete(
 
 // Updates an existing issue. Only provided fields are modified.
 //
-// **Rate limit:** 120 requests per minute
+// **Rate limit:** 180 requests per minute
 //
 // Example:
 //
@@ -734,7 +745,7 @@ func (c *Client) Reply(
 
 // Snoozes an issue until the specified date and time.
 //
-// **Rate limit:** 120 requests per minute
+// **Rate limit:** 180 requests per minute
 //
 // Example:
 //
@@ -754,6 +765,42 @@ func (c *Client) Snooze(
 	opts ...option.RequestOption,
 ) (*pylon.SnoozeIssueResponseBody, error) {
 	response, err := c.WithRawResponse.Snooze(
+		ctx,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// Save a private Slack draft without creating an issue or sending a message. The owner can review and send it from Drafts. Each call saves a separate draft.
+//
+// Example:
+//
+//	request := &pylon.IssuesCreateDraftRequest{
+//	    AccountID: "acc_123",
+//	    BodyHTML: "<p>Subscriptions grew 12% this week.</p>",
+//	    Title: "Campaign results",
+//	    UserID: pylon.String(
+//	        "user_123",
+//	    ),
+//	    DestinationMetadata: &pylon.CreateDraftIssuesRequestDestinationMetadata{
+//	        Destination: pylon.CreateDraftIssuesRequestDestinationMetadataDestinationSlack,
+//	        SlackChannelID: "C0123456789",
+//	    },
+//	}
+//	client.Issues.CreateDraft(
+//	    context.TODO(),
+//	    request,
+//	)
+func (c *Client) CreateDraft(
+	ctx context.Context,
+	request *pylon.IssuesCreateDraftRequest,
+	opts ...option.RequestOption,
+) (*pylon.CreateIssueDraftResponseBody, error) {
+	response, err := c.WithRawResponse.CreateDraft(
 		ctx,
 		request,
 		opts...,

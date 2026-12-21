@@ -162,12 +162,16 @@ func (c *ContactsCreateRequest) MarshalJSON() ([]byte, error) {
 }
 
 var (
-	contactsDeleteRequestFieldID = big.NewInt(1 << 0)
+	contactsDeleteRequestFieldID    = big.NewInt(1 << 0)
+	contactsDeleteRequestFieldErase = big.NewInt(1 << 1)
 )
 
 type ContactsDeleteRequest struct {
 	// The ID or external ID of the contact to delete.
 	ID string `json:"-" url:"-"`
+	// Erase the contact's personal data from its messages, issues and attachments before deleting it. Only available to admins.
+	// The erasure runs in the background: the response is 202 with the ID of the job that performs it.
+	Erase *bool `json:"erase,omitempty" url:"-"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -187,6 +191,83 @@ func (c *ContactsDeleteRequest) require(field *big.Int) {
 func (c *ContactsDeleteRequest) SetID(id string) {
 	c.ID = id
 	c.require(contactsDeleteRequestFieldID)
+}
+
+// SetErase sets the Erase field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ContactsDeleteRequest) SetErase(erase *bool) {
+	c.Erase = erase
+	c.require(contactsDeleteRequestFieldErase)
+}
+
+func (c *ContactsDeleteRequest) UnmarshalJSON(data []byte) error {
+	type unmarshaler ContactsDeleteRequest
+	var body unmarshaler
+	if err := json.Unmarshal(data, &body); err != nil {
+		return err
+	}
+	*c = ContactsDeleteRequest(body)
+	return nil
+}
+
+func (c *ContactsDeleteRequest) MarshalJSON() ([]byte, error) {
+	type embed ContactsDeleteRequest
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+var (
+	contactsEraseRequestFieldEmails = big.NewInt(1 << 0)
+)
+
+type ContactsEraseRequest struct {
+	// The email addresses to erase, from 1 to 100. Matching ignores case. Every contact with one of these addresses is erased.
+	Emails []string `json:"emails" url:"-"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (c *ContactsEraseRequest) require(field *big.Int) {
+	next := new(big.Int)
+	if c.explicitFields != nil {
+		next.Set(c.explicitFields)
+	}
+	next.Or(next, field)
+	c.explicitFields = next
+}
+
+// SetEmails sets the Emails field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ContactsEraseRequest) SetEmails(emails []string) {
+	c.Emails = emails
+	c.require(contactsEraseRequestFieldEmails)
+}
+
+func (c *ContactsEraseRequest) UnmarshalJSON(data []byte) error {
+	type unmarshaler ContactsEraseRequest
+	var body unmarshaler
+	if err := json.Unmarshal(data, &body); err != nil {
+		return err
+	}
+	*c = ContactsEraseRequest(body)
+	return nil
+}
+
+func (c *ContactsEraseRequest) MarshalJSON() ([]byte, error) {
+	type embed ContactsEraseRequest
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
 }
 
 var (
@@ -945,10 +1026,13 @@ func (c *CustomerPortalInvitationResult) String() string {
 }
 
 var (
-	deleteContactResponseBodyFieldRequestID = big.NewInt(1 << 0)
+	deleteContactResponseBodyFieldJobID     = big.NewInt(1 << 0)
+	deleteContactResponseBodyFieldRequestID = big.NewInt(1 << 1)
 )
 
 type DeleteContactResponseBody struct {
+	// The ID of the background job erasing and deleting the contact. Only set when `erase` is true.
+	JobID *string `json:"job_id,omitempty" url:"job_id,omitempty"`
 	// The request ID for tracking.
 	RequestID string `json:"request_id" url:"request_id"`
 
@@ -957,6 +1041,13 @@ type DeleteContactResponseBody struct {
 
 	extraProperties map[string]interface{}
 	rawJSON         json.RawMessage
+}
+
+func (d *DeleteContactResponseBody) GetJobID() *string {
+	if d == nil {
+		return nil
+	}
+	return d.JobID
 }
 
 func (d *DeleteContactResponseBody) GetRequestID() string {
@@ -980,6 +1071,13 @@ func (d *DeleteContactResponseBody) require(field *big.Int) {
 	}
 	next.Or(next, field)
 	d.explicitFields = next
+}
+
+// SetJobID sets the JobID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (d *DeleteContactResponseBody) SetJobID(jobID *string) {
+	d.JobID = jobID
+	d.require(deleteContactResponseBodyFieldJobID)
 }
 
 // SetRequestID sets the RequestID field and marks it as non-optional;
@@ -1029,6 +1127,248 @@ func (d *DeleteContactResponseBody) String() string {
 		return value
 	}
 	return fmt.Sprintf("%#v", d)
+}
+
+var (
+	eraseContactsMatchFieldContactIDs = big.NewInt(1 << 0)
+	eraseContactsMatchFieldEmail      = big.NewInt(1 << 1)
+)
+
+type EraseContactsMatch struct {
+	// The IDs of the contacts with this address.
+	ContactIDs []string `json:"contact_ids" url:"contact_ids"`
+	// The normalized email address.
+	Email string `json:"email" url:"email"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (e *EraseContactsMatch) GetContactIDs() []string {
+	if e == nil {
+		return nil
+	}
+	return e.ContactIDs
+}
+
+func (e *EraseContactsMatch) GetEmail() string {
+	if e == nil {
+		return ""
+	}
+	return e.Email
+}
+
+func (e *EraseContactsMatch) GetExtraProperties() map[string]interface{} {
+	if e == nil {
+		return nil
+	}
+	return e.extraProperties
+}
+
+func (e *EraseContactsMatch) require(field *big.Int) {
+	next := new(big.Int)
+	if e.explicitFields != nil {
+		next.Set(e.explicitFields)
+	}
+	next.Or(next, field)
+	e.explicitFields = next
+}
+
+// SetContactIDs sets the ContactIDs field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (e *EraseContactsMatch) SetContactIDs(contactIDs []string) {
+	e.ContactIDs = contactIDs
+	e.require(eraseContactsMatchFieldContactIDs)
+}
+
+// SetEmail sets the Email field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (e *EraseContactsMatch) SetEmail(email string) {
+	e.Email = email
+	e.require(eraseContactsMatchFieldEmail)
+}
+
+func (e *EraseContactsMatch) UnmarshalJSON(data []byte) error {
+	type unmarshaler EraseContactsMatch
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*e = EraseContactsMatch(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *e)
+	if err != nil {
+		return err
+	}
+	e.extraProperties = extraProperties
+	e.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (e *EraseContactsMatch) MarshalJSON() ([]byte, error) {
+	type embed EraseContactsMatch
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*e),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, e.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (e *EraseContactsMatch) String() string {
+	if e == nil {
+		return "<nil>"
+	}
+	if len(e.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(e.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(e); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", e)
+}
+
+var (
+	eraseContactsResponseBodyFieldJobID     = big.NewInt(1 << 0)
+	eraseContactsResponseBodyFieldMatches   = big.NewInt(1 << 1)
+	eraseContactsResponseBodyFieldNotFound  = big.NewInt(1 << 2)
+	eraseContactsResponseBodyFieldRequestID = big.NewInt(1 << 3)
+)
+
+type EraseContactsResponseBody struct {
+	// The ID of the background job erasing the matched contacts. Only set when at least one address matched a contact.
+	JobID *string `json:"job_id,omitempty" url:"job_id,omitempty"`
+	// The addresses that matched at least one contact, with the contacts they matched.
+	Matches []*EraseContactsMatch `json:"matches" url:"matches"`
+	// The addresses that matched no contact. Nothing is erased for them.
+	NotFound []string `json:"not_found" url:"not_found"`
+	// The request ID for tracking.
+	RequestID string `json:"request_id" url:"request_id"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (e *EraseContactsResponseBody) GetJobID() *string {
+	if e == nil {
+		return nil
+	}
+	return e.JobID
+}
+
+func (e *EraseContactsResponseBody) GetMatches() []*EraseContactsMatch {
+	if e == nil {
+		return nil
+	}
+	return e.Matches
+}
+
+func (e *EraseContactsResponseBody) GetNotFound() []string {
+	if e == nil {
+		return nil
+	}
+	return e.NotFound
+}
+
+func (e *EraseContactsResponseBody) GetRequestID() string {
+	if e == nil {
+		return ""
+	}
+	return e.RequestID
+}
+
+func (e *EraseContactsResponseBody) GetExtraProperties() map[string]interface{} {
+	if e == nil {
+		return nil
+	}
+	return e.extraProperties
+}
+
+func (e *EraseContactsResponseBody) require(field *big.Int) {
+	next := new(big.Int)
+	if e.explicitFields != nil {
+		next.Set(e.explicitFields)
+	}
+	next.Or(next, field)
+	e.explicitFields = next
+}
+
+// SetJobID sets the JobID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (e *EraseContactsResponseBody) SetJobID(jobID *string) {
+	e.JobID = jobID
+	e.require(eraseContactsResponseBodyFieldJobID)
+}
+
+// SetMatches sets the Matches field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (e *EraseContactsResponseBody) SetMatches(matches []*EraseContactsMatch) {
+	e.Matches = matches
+	e.require(eraseContactsResponseBodyFieldMatches)
+}
+
+// SetNotFound sets the NotFound field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (e *EraseContactsResponseBody) SetNotFound(notFound []string) {
+	e.NotFound = notFound
+	e.require(eraseContactsResponseBodyFieldNotFound)
+}
+
+// SetRequestID sets the RequestID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (e *EraseContactsResponseBody) SetRequestID(requestID string) {
+	e.RequestID = requestID
+	e.require(eraseContactsResponseBodyFieldRequestID)
+}
+
+func (e *EraseContactsResponseBody) UnmarshalJSON(data []byte) error {
+	type unmarshaler EraseContactsResponseBody
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*e = EraseContactsResponseBody(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *e)
+	if err != nil {
+		return err
+	}
+	e.extraProperties = extraProperties
+	e.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (e *EraseContactsResponseBody) MarshalJSON() ([]byte, error) {
+	type embed EraseContactsResponseBody
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*e),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, e.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (e *EraseContactsResponseBody) String() string {
+	if e == nil {
+		return "<nil>"
+	}
+	if len(e.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(e.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(e); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", e)
 }
 
 var (

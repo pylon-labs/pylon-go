@@ -91,7 +91,7 @@ func (c *Client) Create(
 //
 // Timestamp values use RFC 3339 format, such as `2026-10-01T00:00:00Z`.
 //
-// **Rate limit:** 120 requests per minute
+// **Rate limit:** 240 requests per minute
 //
 // Example:
 //
@@ -118,7 +118,7 @@ func (c *Client) Search(
 
 // Returns a single call recording by ID.
 //
-// **Rate limit:** 300 requests per minute
+// **Rate limit:** 600 requests per minute
 //
 // Example:
 //
@@ -176,7 +176,7 @@ func (c *Client) Delete(
 
 // Updates a call recording by ID. Only provided fields are modified.
 //
-// **Rate limit:** 120 requests per minute
+// **Rate limit:** 180 requests per minute
 //
 // Example:
 //

@@ -38,6 +38,10 @@ func (r *RawClient) Create(
 	opts ...option.RequestOption,
 ) (*core.Response[*pylon.CreateIssueResponseBody], error) {
 	options := core.NewRequestOptions(opts...)
+	body, err := internal.IssueBody(request, options.BodyProperties, false)
+	if err != nil {
+		return nil, err
+	}
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
 		r.baseURL,
@@ -58,10 +62,9 @@ func (r *RawClient) Create(
 			Headers:         headers,
 			MaxAttempts:     options.MaxAttempts,
 			DisableRetries:  true,
-			BodyProperties:  options.BodyProperties,
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
-			Request:         request,
+			Request:         body,
 			Response:        &response,
 			ErrorDecoder:    internal.NewErrorDecoder(pylon.ErrorCodes),
 		},
@@ -712,6 +715,55 @@ func (r *RawClient) Snooze(
 		return nil, err
 	}
 	return &core.Response[*pylon.SnoozeIssueResponseBody]{
+		StatusCode: raw.StatusCode,
+		Header:     raw.Header,
+		Body:       response,
+	}, nil
+}
+
+func (r *RawClient) CreateDraft(
+	ctx context.Context,
+	request *pylon.IssuesCreateDraftRequest,
+	opts ...option.RequestOption,
+) (*core.Response[*pylon.CreateIssueDraftResponseBody], error) {
+	options := core.NewRequestOptions(opts...)
+	options.BodyProperties = option.WithBodyProperties(options.BodyProperties).BodyProperties
+	options.BodyProperties["draft"] = true
+	body, err := internal.IssueBody(request, options.BodyProperties, true)
+	if err != nil {
+		return nil, err
+	}
+	baseURL := internal.ResolveBaseURL(
+		options.BaseURL,
+		r.baseURL,
+		"https://api.usepylon.com",
+	)
+	endpointURL := baseURL + "/issues"
+	headers := internal.MergeHeaders(
+		r.options.ToHeader(),
+		options.ToHeader(),
+	)
+	headers.Add("Content-Type", "application/json")
+	var response *pylon.CreateIssueDraftResponseBody
+	raw, err := r.caller.Call(
+		ctx,
+		&internal.CallParams{
+			URL:             endpointURL,
+			Method:          http.MethodPost,
+			Headers:         headers,
+			MaxAttempts:     options.MaxAttempts,
+			DisableRetries:  true,
+			QueryParameters: options.QueryParameters,
+			Client:          options.HTTPClient,
+			Request:         body,
+			Response:        &response,
+			ErrorDecoder:    internal.NewErrorDecoder(pylon.ErrorCodes),
+		},
+	)
+	if err != nil {
+		return nil, err
+	}
+	return &core.Response[*pylon.CreateIssueDraftResponseBody]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,

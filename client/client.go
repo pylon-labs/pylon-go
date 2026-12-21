@@ -39,6 +39,7 @@ import (
 	userroles "github.com/pylon-labs/pylon-go/userroles"
 	users "github.com/pylon-labs/pylon-go/users"
 	userstatuses "github.com/pylon-labs/pylon-go/userstatuses"
+	webhookendpoints "github.com/pylon-labs/pylon-go/webhookendpoints"
 )
 
 type Client struct {
@@ -74,6 +75,7 @@ type Client struct {
 	UserRoles         *userroles.Client
 	UserStatuses      *userstatuses.Client
 	Users             *users.Client
+	WebhookEndpoints  *webhookendpoints.Client
 	Qa                *qaclient.Client
 
 	options *core.RequestOptions
@@ -116,6 +118,7 @@ func NewClient(opts ...option.RequestOption) *Client {
 		UserRoles:         userroles.NewClient(options),
 		UserStatuses:      userstatuses.NewClient(options),
 		Users:             users.NewClient(options),
+		WebhookEndpoints:  webhookendpoints.NewClient(options),
 		Qa:                qaclient.NewClient(options),
 		options:           options,
 		baseURL:           options.BaseURL,

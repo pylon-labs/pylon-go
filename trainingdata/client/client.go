@@ -39,7 +39,7 @@ func NewClient(options *core.RequestOptions) *Client {
 
 // Returns all training data configurations for the organization.
 //
-// **Rate limit:** 300 requests per minute
+// **Rate limit:** 600 requests per minute
 //
 // Example:
 //
@@ -147,7 +147,7 @@ func (c *Client) UploadContent(
 
 // Returns a single training data configuration by ID.
 //
-// **Rate limit:** 300 requests per minute
+// **Rate limit:** 600 requests per minute
 //
 // Example:
 //
