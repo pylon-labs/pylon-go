@@ -65,8 +65,8 @@ func (r *RequestOptions) cloneHeader() http.Header {
 	headers := r.HTTPHeader.Clone()
 	headers.Set("X-Fern-Language", "Go")
 	headers.Set("X-Fern-SDK-Name", "github.com/pylon-labs/pylon-go")
-	headers.Set("X-Fern-SDK-Version", "v0.1.0-beta.7")
-	headers.Set("User-Agent", "github.com/pylon-labs/pylon-go/0.1.0-beta.7")
+	headers.Set("X-Fern-SDK-Version", "v0.1.0-beta.8")
+	headers.Set("User-Agent", "github.com/pylon-labs/pylon-go/0.1.0-beta.8")
 	return headers
 }
 
