@@ -13,15 +13,18 @@ import (
 var (
 	callRecordingsCreateRequestFieldAccountID             = big.NewInt(1 << 0)
 	callRecordingsCreateRequestFieldAppType               = big.NewInt(1 << 1)
-	callRecordingsCreateRequestFieldCallRecordingMessages = big.NewInt(1 << 2)
-	callRecordingsCreateRequestFieldCustomFields          = big.NewInt(1 << 3)
-	callRecordingsCreateRequestFieldEndTime               = big.NewInt(1 << 4)
-	callRecordingsCreateRequestFieldParticipantEmails     = big.NewInt(1 << 5)
-	callRecordingsCreateRequestFieldPrimaryUserEmail      = big.NewInt(1 << 6)
-	callRecordingsCreateRequestFieldRecordingID           = big.NewInt(1 << 7)
-	callRecordingsCreateRequestFieldRecordingURL          = big.NewInt(1 << 8)
-	callRecordingsCreateRequestFieldStartTime             = big.NewInt(1 << 9)
-	callRecordingsCreateRequestFieldTitle                 = big.NewInt(1 << 10)
+	callRecordingsCreateRequestFieldCalendarUID           = big.NewInt(1 << 2)
+	callRecordingsCreateRequestFieldCallRecordingMessages = big.NewInt(1 << 3)
+	callRecordingsCreateRequestFieldCustomFields          = big.NewInt(1 << 4)
+	callRecordingsCreateRequestFieldEndTime               = big.NewInt(1 << 5)
+	callRecordingsCreateRequestFieldMeetingURL            = big.NewInt(1 << 6)
+	callRecordingsCreateRequestFieldParticipantEmails     = big.NewInt(1 << 7)
+	callRecordingsCreateRequestFieldPrimaryUserEmail      = big.NewInt(1 << 8)
+	callRecordingsCreateRequestFieldRecordingID           = big.NewInt(1 << 9)
+	callRecordingsCreateRequestFieldRecordingURL          = big.NewInt(1 << 10)
+	callRecordingsCreateRequestFieldScheduledStartTime    = big.NewInt(1 << 11)
+	callRecordingsCreateRequestFieldStartTime             = big.NewInt(1 << 12)
+	callRecordingsCreateRequestFieldTitle                 = big.NewInt(1 << 13)
 )
 
 type CallRecordingsCreateRequest struct {
@@ -29,12 +32,16 @@ type CallRecordingsCreateRequest struct {
 	AccountID *string `json:"account_id,omitempty" url:"-"`
 	// The source of the recording. Must be `custom_call_recorder`, which requires the Custom Call Recorder integration to be enabled.
 	AppType CreateCallRecordingRequestAppType `json:"app_type" url:"-"`
+	// The iCalendar UID of the meeting invitation. Maximum 512 characters.
+	CalendarUID *string `json:"calendar_uid,omitempty" url:"-"`
 	// The transcript, one entry per utterance. `custom_call_recorder` takes its transcript only from this field and ignores a plain-text transcript.
 	CallRecordingMessages []*CreateCallRecordingMessageRequest `json:"call_recording_messages" url:"-"`
 	// Custom fields to set on the call recording. Use slugs from GET /custom-fields?object_type=meeting. Each entry needs a slug and either value or values, not both.
 	CustomFields []*CustomFieldValue `json:"custom_fields,omitempty" url:"-"`
 	// When the call ended, in RFC3339 format (e.g. 2025-01-01T01:00:00Z).
 	EndTime time.Time `json:"end_time" url:"-"`
+	// The URL participants used to join the live call. Maximum 2048 characters.
+	MeetingURL *string `json:"meeting_url,omitempty" url:"-"`
 	// Comma-separated emails of everyone on the call (e.g. "alice@customer.com,bob@yourcompany.com"). Used to match the account when account_id is omitted. Every speaker_email in call_recording_messages must be in this list or match primary_user_email.
 	ParticipantEmails *string `json:"participant_emails,omitempty" url:"-"`
 	// The email of the Pylon user who owns the recording. Counted as a participant, so it does not need to be repeated in participant_emails.
@@ -43,6 +50,8 @@ type CallRecordingsCreateRequest struct {
 	RecordingID *string `json:"recording_id,omitempty" url:"-"`
 	// A link to the recording in your call recorder. Maximum 255 characters.
 	RecordingURL *string `json:"recording_url,omitempty" url:"-"`
+	// When the call was scheduled to start, in RFC3339 format (e.g. 2025-01-01T00:00:00Z).
+	ScheduledStartTime *time.Time `json:"scheduled_start_time,omitempty" url:"-"`
 	// When the call started, in RFC3339 format (e.g. 2025-01-01T00:00:00Z).
 	StartTime time.Time `json:"start_time" url:"-"`
 	// The title of the call recording.
@@ -75,6 +84,13 @@ func (c *CallRecordingsCreateRequest) SetAppType(appType CreateCallRecordingRequ
 	c.require(callRecordingsCreateRequestFieldAppType)
 }
 
+// SetCalendarUID sets the CalendarUID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CallRecordingsCreateRequest) SetCalendarUID(calendarUID *string) {
+	c.CalendarUID = calendarUID
+	c.require(callRecordingsCreateRequestFieldCalendarUID)
+}
+
 // SetCallRecordingMessages sets the CallRecordingMessages field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (c *CallRecordingsCreateRequest) SetCallRecordingMessages(callRecordingMessages []*CreateCallRecordingMessageRequest) {
@@ -94,6 +110,13 @@ func (c *CallRecordingsCreateRequest) SetCustomFields(customFields []*CustomFiel
 func (c *CallRecordingsCreateRequest) SetEndTime(endTime time.Time) {
 	c.EndTime = endTime
 	c.require(callRecordingsCreateRequestFieldEndTime)
+}
+
+// SetMeetingURL sets the MeetingURL field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CallRecordingsCreateRequest) SetMeetingURL(meetingURL *string) {
+	c.MeetingURL = meetingURL
+	c.require(callRecordingsCreateRequestFieldMeetingURL)
 }
 
 // SetParticipantEmails sets the ParticipantEmails field and marks it as non-optional;
@@ -124,6 +147,13 @@ func (c *CallRecordingsCreateRequest) SetRecordingURL(recordingURL *string) {
 	c.require(callRecordingsCreateRequestFieldRecordingURL)
 }
 
+// SetScheduledStartTime sets the ScheduledStartTime field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CallRecordingsCreateRequest) SetScheduledStartTime(scheduledStartTime *time.Time) {
+	c.ScheduledStartTime = scheduledStartTime
+	c.require(callRecordingsCreateRequestFieldScheduledStartTime)
+}
+
 // SetStartTime sets the StartTime field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (c *CallRecordingsCreateRequest) SetStartTime(startTime time.Time) {
@@ -142,8 +172,9 @@ func (c *CallRecordingsCreateRequest) UnmarshalJSON(data []byte) error {
 	type embed CallRecordingsCreateRequest
 	var body = struct {
 		embed
-		EndTime   *internal.DateTime `json:"end_time"`
-		StartTime *internal.DateTime `json:"start_time"`
+		EndTime            *internal.DateTime `json:"end_time"`
+		ScheduledStartTime *internal.DateTime `json:"scheduled_start_time,omitempty"`
+		StartTime          *internal.DateTime `json:"start_time"`
 	}{
 		embed: embed(*c),
 	}
@@ -152,6 +183,7 @@ func (c *CallRecordingsCreateRequest) UnmarshalJSON(data []byte) error {
 	}
 	*c = CallRecordingsCreateRequest(body.embed)
 	c.EndTime = body.EndTime.Time()
+	c.ScheduledStartTime = body.ScheduledStartTime.TimePtr()
 	c.StartTime = body.StartTime.Time()
 	return nil
 }
@@ -160,12 +192,14 @@ func (c *CallRecordingsCreateRequest) MarshalJSON() ([]byte, error) {
 	type embed CallRecordingsCreateRequest
 	var marshaler = struct {
 		embed
-		EndTime   *internal.DateTime `json:"end_time"`
-		StartTime *internal.DateTime `json:"start_time"`
+		EndTime            *internal.DateTime `json:"end_time"`
+		ScheduledStartTime *internal.DateTime `json:"scheduled_start_time,omitempty"`
+		StartTime          *internal.DateTime `json:"start_time"`
 	}{
-		embed:     embed(*c),
-		EndTime:   internal.NewDateTime(c.EndTime),
-		StartTime: internal.NewDateTime(c.StartTime),
+		embed:              embed(*c),
+		EndTime:            internal.NewDateTime(c.EndTime),
+		ScheduledStartTime: internal.NewOptionalDateTime(c.ScheduledStartTime),
+		StartTime:          internal.NewDateTime(c.StartTime),
 	}
 	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
 	return json.Marshal(explicitMarshaler)

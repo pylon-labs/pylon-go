@@ -630,7 +630,7 @@ client.Accounts.Get(
 
 Permanently deletes an account by ID or external ID. With `erase`, the account's personal data is erased in the background before the account is deleted.
 
-**Rate limit:** 30 requests per minute
+**Rate limit:** 120 requests per minute
 </dd>
 </dl>
 </dd>
@@ -1836,6 +1836,14 @@ client.CallRecordings.Create(
 <dl>
 <dd>
 
+**calendarUID:** `*string` — The iCalendar UID of the meeting invitation. Maximum 512 characters.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
 **callRecordingMessages:** `[]*pylon.CreateCallRecordingMessageRequest` — The transcript, one entry per utterance. `custom_call_recorder` takes its transcript only from this field and ignores a plain-text transcript.
     
 </dd>
@@ -1853,6 +1861,14 @@ client.CallRecordings.Create(
 <dd>
 
 **endTime:** `time.Time` — When the call ended, in RFC3339 format (e.g. 2025-01-01T01:00:00Z).
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**meetingURL:** `*string` — The URL participants used to join the live call. Maximum 2048 characters.
     
 </dd>
 </dl>
@@ -1885,6 +1901,14 @@ client.CallRecordings.Create(
 <dd>
 
 **recordingURL:** `*string` — A link to the recording in your call recorder. Maximum 255 characters.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**scheduledStartTime:** `*time.Time` — When the call was scheduled to start, in RFC3339 format (e.g. 2025-01-01T00:00:00Z).
     
 </dd>
 </dl>
@@ -5103,6 +5127,8 @@ Creates a new issue and its first message. Requires either an account_id or requ
 
 Requester fields identify the customer, user_id or contact_id identifies the first-message author, and destination_metadata controls delivery. These choices are independent. If destination_metadata is omitted, the first message is an internal note and no customer is contacted. See the request-field descriptions and examples for destination-specific requirements.
 
+To retry safely after a timeout, send an Idempotency-Key header and reuse the key with the same request body. The retry returns the existing issue in its current state and sends nothing again. Reading it requires permission to read the issue. Reusing a key with a different request body returns HTTP 409. If the first request failed, the retry starts over, so a message that went out before the failure can be sent again.
+
 If WhatsApp rejects the template message sent to open a whatsapp-destination issue, the issue is not created and the response is HTTP 502 with code whatsapp_send_rejected. errors names the failed step and includes WhatsApp's error code and message, such as 131000.
 
 **Rate limit:** 30 requests per minute
@@ -5147,6 +5173,14 @@ client.Issues.Create(
 
 <dl>
 <dd>
+
+<dl>
+<dd>
+
+**idempotencyKey:** `*string` — Optional key of 1 to 255 characters that makes retries safe, such as your own incident or request ID. A retry with the same key and request body returns the issue the first request created instead of creating another one. Scoped to the organization and retained for 14 days. Not supported for drafts.
+    
+</dd>
+</dl>
 
 <dl>
 <dd>
@@ -5653,6 +5687,7 @@ Field | Allowed operators |
 `from_email` | `equals`, `in`, `not_in`, `string_contains`, `string_does_not_contain`, `starts_with`, `ends_with`, `is_set` |
 `cc_email` | `equals`, `in`, `not_in`, `string_contains`, `string_does_not_contain`, `starts_with`, `ends_with`, `is_set`, `is_unset` |
 `ccs` | `equals`, `in`, `not_in`, `string_contains`, `string_does_not_contain`, `starts_with`, `ends_with`, `is_set`, `is_unset` |
+`latest_email_to` | `equals`, `in`, `not_in`, `string_contains`, `string_does_not_contain`, `starts_with`, `ends_with`, `is_set`, `is_unset` |
 `asana_product_issue` | `equals`, `in`, `not_in`, `is_set`, `is_unset` |
 `github_product_issue` | `equals`, `in`, `not_in`, `is_set`, `is_unset` |
 `jira_product_issue` | `equals`, `in`, `not_in`, `string_contains`, `starts_with`, `ends_with`, `is_set`, `is_unset` |
@@ -5724,9 +5759,10 @@ Field | Values and behavior |
 `workspace_email` | The email address connected to the Pylon workspace through which the issue's email conversation is routed. |
 `requester_email` | Shorthand for a `related_object` filter on the requester's `email`. |
 `ccs` | The CC addresses on the issue's latest email. |
+`latest_email_to` | The To addresses on the issue's latest email. |
 `cc_email` | The CC recipients recorded on the issue. |
 
-For `from_email`, `ccs`, and `cc_email`, use an address such as `jane@acme.com`, or `string_contains` with `@acme.com` to match a domain.
+For `from_email`, `ccs`, `latest_email_to`, and `cc_email`, use an address such as `jane@acme.com`, or `string_contains` with `@acme.com` to match a domain.
 
 `created_in_channel_id` matches the channel where the issue was created. The value depends on the operator:
 
@@ -6753,6 +6789,14 @@ client.Issues.Reply(
 <dd>
 
 **messageID:** `string` — The top-level Pylon message ID to reply to, from the `id` field returned by GET /issues/{id}/messages. The message must belong to the issue in the request path and must be customer-visible, not an internal note. This selects the external conversation or thread where the reply is delivered. For email, it also sets the In-Reply-To and References chain. Do not use a provider-specific message ID or email_info.message_id.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**suppressLinkPreviews:** `*bool` — Set to true to stop Slack from showing link and media previews for URLs in this reply. Only affects replies delivered to Slack. Defaults to false.
     
 </dd>
 </dl>
@@ -15480,7 +15524,7 @@ client.KnowledgeBases.RouteRedirects.List(
 <dl>
 <dd>
 
-Creates a path redirect within a knowledge base, mapping a source path to an article or collection.
+Creates a path redirect within a knowledge base, mapping a source path to an article, collection, homepage, or external URL.
 
 **Rate limit:** 45 requests per minute
 </dd>
@@ -15536,7 +15580,7 @@ client.KnowledgeBases.RouteRedirects.Create(
 <dl>
 <dd>
 
-**language:** `*string` — Language of the object to redirect to. If not specified, the default language of the knowledge base will be used.
+**language:** `*string` — Language of the object to redirect to. If not specified, the default language of the knowledge base will be used. Not supported when object_type is "external_url".
     
 </dd>
 </dl>
@@ -15544,7 +15588,7 @@ client.KnowledgeBases.RouteRedirects.Create(
 <dl>
 <dd>
 
-**objectID:** `*string` — The ID of the article or collection to redirect to. Omit when object_type is "knowledgebase".
+**objectID:** `*string` — The ID of the article or collection to redirect to. Omit when object_type is "knowledgebase" or "external_url".
     
 </dd>
 </dl>
@@ -15552,7 +15596,15 @@ client.KnowledgeBases.RouteRedirects.Create(
 <dl>
 <dd>
 
-**objectType:** `string` — The type of the object to redirect to: "article", "collection", or "knowledgebase" for the knowledge base homepage.
+**objectType:** `string` — The type of the object to redirect to: "article", "collection", "knowledgebase" for the knowledge base homepage, or "external_url" for an external URL.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**toURL:** `*string` — The external http:// or https:// URL to redirect to. Required when object_type is "external_url"; omit otherwise.
     
 </dd>
 </dl>
