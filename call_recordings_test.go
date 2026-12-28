@@ -27,6 +27,14 @@ func TestSettersCallRecordingsCreateRequest(t *testing.T) {
 		assert.NotNil(t, obj.explicitFields)
 	})
 
+	t.Run("SetCalendarUID", func(t *testing.T) {
+		obj := &CallRecordingsCreateRequest{}
+		var fernTestValueCalendarUID *string
+		obj.SetCalendarUID(fernTestValueCalendarUID)
+		assert.Equal(t, fernTestValueCalendarUID, obj.CalendarUID)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
 	t.Run("SetCallRecordingMessages", func(t *testing.T) {
 		obj := &CallRecordingsCreateRequest{}
 		var fernTestValueCallRecordingMessages []*CreateCallRecordingMessageRequest
@@ -48,6 +56,14 @@ func TestSettersCallRecordingsCreateRequest(t *testing.T) {
 		var fernTestValueEndTime time.Time
 		obj.SetEndTime(fernTestValueEndTime)
 		assert.Equal(t, fernTestValueEndTime, obj.EndTime)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+	t.Run("SetMeetingURL", func(t *testing.T) {
+		obj := &CallRecordingsCreateRequest{}
+		var fernTestValueMeetingURL *string
+		obj.SetMeetingURL(fernTestValueMeetingURL)
+		assert.Equal(t, fernTestValueMeetingURL, obj.MeetingURL)
 		assert.NotNil(t, obj.explicitFields)
 	})
 
@@ -80,6 +96,14 @@ func TestSettersCallRecordingsCreateRequest(t *testing.T) {
 		var fernTestValueRecordingURL *string
 		obj.SetRecordingURL(fernTestValueRecordingURL)
 		assert.Equal(t, fernTestValueRecordingURL, obj.RecordingURL)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+	t.Run("SetScheduledStartTime", func(t *testing.T) {
+		obj := &CallRecordingsCreateRequest{}
+		var fernTestValueScheduledStartTime *time.Time
+		obj.SetScheduledStartTime(fernTestValueScheduledStartTime)
+		assert.Equal(t, fernTestValueScheduledStartTime, obj.ScheduledStartTime)
 		assert.NotNil(t, obj.explicitFields)
 	})
 
@@ -141,6 +165,37 @@ func TestSettersMarkExplicitCallRecordingsCreateRequest(t *testing.T) {
 
 		// Act
 		obj.SetAppType(fernTestValueAppType)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetCalendarUID_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &CallRecordingsCreateRequest{}
+		var fernTestValueCalendarUID *string
+
+		// Act
+		obj.SetCalendarUID(fernTestValueCalendarUID)
 
 		// Assert - object with explicitly set field can be marshaled/unmarshaled
 		bytes, err := json.Marshal(obj)
@@ -234,6 +289,37 @@ func TestSettersMarkExplicitCallRecordingsCreateRequest(t *testing.T) {
 
 		// Act
 		obj.SetEndTime(fernTestValueEndTime)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetMeetingURL_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &CallRecordingsCreateRequest{}
+		var fernTestValueMeetingURL *string
+
+		// Act
+		obj.SetMeetingURL(fernTestValueMeetingURL)
 
 		// Assert - object with explicitly set field can be marshaled/unmarshaled
 		bytes, err := json.Marshal(obj)
@@ -358,6 +444,37 @@ func TestSettersMarkExplicitCallRecordingsCreateRequest(t *testing.T) {
 
 		// Act
 		obj.SetRecordingURL(fernTestValueRecordingURL)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetScheduledStartTime_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &CallRecordingsCreateRequest{}
+		var fernTestValueScheduledStartTime *time.Time
+
+		// Act
+		obj.SetScheduledStartTime(fernTestValueScheduledStartTime)
 
 		// Assert - object with explicitly set field can be marshaled/unmarshaled
 		bytes, err := json.Marshal(obj)

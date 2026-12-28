@@ -135,6 +135,8 @@ func (c *Client) List(
 //
 // Requester fields identify the customer, user_id or contact_id identifies the first-message author, and destination_metadata controls delivery. These choices are independent. If destination_metadata is omitted, the first message is an internal note and no customer is contacted. See the request-field descriptions and examples for destination-specific requirements.
 //
+// To retry safely after a timeout, send an Idempotency-Key header and reuse the key with the same request body. The retry returns the existing issue in its current state and sends nothing again. Reading it requires permission to read the issue. Reusing a key with a different request body returns HTTP 409. If the first request failed, the retry starts over, so a message that went out before the failure can be sent again.
+//
 // If WhatsApp rejects the template message sent to open a whatsapp-destination issue, the issue is not created and the response is HTTP 502 with code whatsapp_send_rejected. errors names the failed step and includes WhatsApp's error code and message, such as 131000.
 //
 // **Rate limit:** 30 requests per minute
@@ -313,6 +315,7 @@ func (c *Client) Merge(
 // `from_email` | `equals`, `in`, `not_in`, `string_contains`, `string_does_not_contain`, `starts_with`, `ends_with`, `is_set` |
 // `cc_email` | `equals`, `in`, `not_in`, `string_contains`, `string_does_not_contain`, `starts_with`, `ends_with`, `is_set`, `is_unset` |
 // `ccs` | `equals`, `in`, `not_in`, `string_contains`, `string_does_not_contain`, `starts_with`, `ends_with`, `is_set`, `is_unset` |
+// `latest_email_to` | `equals`, `in`, `not_in`, `string_contains`, `string_does_not_contain`, `starts_with`, `ends_with`, `is_set`, `is_unset` |
 // `asana_product_issue` | `equals`, `in`, `not_in`, `is_set`, `is_unset` |
 // `github_product_issue` | `equals`, `in`, `not_in`, `is_set`, `is_unset` |
 // `jira_product_issue` | `equals`, `in`, `not_in`, `string_contains`, `starts_with`, `ends_with`, `is_set`, `is_unset` |
@@ -384,9 +387,10 @@ func (c *Client) Merge(
 // `workspace_email` | The email address connected to the Pylon workspace through which the issue's email conversation is routed. |
 // `requester_email` | Shorthand for a `related_object` filter on the requester's `email`. |
 // `ccs` | The CC addresses on the issue's latest email. |
+// `latest_email_to` | The To addresses on the issue's latest email. |
 // `cc_email` | The CC recipients recorded on the issue. |
 //
-// For `from_email`, `ccs`, and `cc_email`, use an address such as `jane@acme.com`, or `string_contains` with `@acme.com` to match a domain.
+// For `from_email`, `ccs`, `latest_email_to`, and `cc_email`, use an address such as `jane@acme.com`, or `string_contains` with `@acme.com` to match a domain.
 //
 // `created_in_channel_id` matches the channel where the issue was created. The value depends on the operator:
 //

@@ -3635,8 +3635,9 @@ func (c *CreateTaskCommentResponseBody) String() string {
 }
 
 var (
-	csatResponseFieldComment = big.NewInt(1 << 0)
-	csatResponseFieldScore   = big.NewInt(1 << 1)
+	csatResponseFieldComment     = big.NewInt(1 << 0)
+	csatResponseFieldScore       = big.NewInt(1 << 1)
+	csatResponseFieldSubmittedAt = big.NewInt(1 << 2)
 )
 
 // csatResponseNullableFields maps the wire names of CsatResponse's nullable fields (required or optional) to their field bits.
@@ -3649,6 +3650,8 @@ type CsatResponse struct {
 	Comment *string `json:"comment,omitempty" url:"comment,omitempty"`
 	// The score of the CSAT response.
 	Score int64 `json:"score" url:"score"`
+	// The time the CSAT response was submitted, in RFC3339 format, if available.
+	SubmittedAt *time.Time `json:"submitted_at,omitempty" url:"submitted_at,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -3669,6 +3672,13 @@ func (c *CsatResponse) GetScore() int64 {
 		return 0
 	}
 	return c.Score
+}
+
+func (c *CsatResponse) GetSubmittedAt() *time.Time {
+	if c == nil {
+		return nil
+	}
+	return c.SubmittedAt
 }
 
 func (c *CsatResponse) GetExtraProperties() map[string]interface{} {
@@ -3701,13 +3711,26 @@ func (c *CsatResponse) SetScore(score int64) {
 	c.require(csatResponseFieldScore)
 }
 
+// SetSubmittedAt sets the SubmittedAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CsatResponse) SetSubmittedAt(submittedAt *time.Time) {
+	c.SubmittedAt = submittedAt
+	c.require(csatResponseFieldSubmittedAt)
+}
+
 func (c *CsatResponse) UnmarshalJSON(data []byte) error {
-	type unmarshaler CsatResponse
-	var value unmarshaler
-	if err := json.Unmarshal(data, &value); err != nil {
+	type embed CsatResponse
+	var unmarshaler = struct {
+		embed
+		SubmittedAt *internal.DateTime `json:"submitted_at,omitempty"`
+	}{
+		embed: embed(*c),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
 		return err
 	}
-	*c = CsatResponse(value)
+	*c = CsatResponse(unmarshaler.embed)
+	c.SubmittedAt = unmarshaler.SubmittedAt.TimePtr()
 	extraProperties, err := internal.ExtractExtraProperties(data, *c)
 	if err != nil {
 		return err
@@ -3728,8 +3751,10 @@ func (c *CsatResponse) MarshalJSON() ([]byte, error) {
 	type embed CsatResponse
 	var marshaler = struct {
 		embed
+		SubmittedAt *internal.DateTime `json:"submitted_at,omitempty"`
 	}{
-		embed: embed(*c),
+		embed:       embed(*c),
+		SubmittedAt: internal.NewOptionalDateTime(c.SubmittedAt),
 	}
 	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
 	return json.Marshal(explicitMarshaler)
@@ -5295,6 +5320,111 @@ func (d *DeleteTrainingDataDocumentsResponseBody) String() string {
 }
 
 var (
+	discordInfoFieldChannelID   = big.NewInt(1 << 0)
+	discordInfoFieldChannelName = big.NewInt(1 << 1)
+)
+
+// The channel where the Discord issue started. Omitted when the channel ID is unknown.
+type DiscordInfo struct {
+	// The Discord channel ID. For a thread or forum post, this is the parent channel's ID.
+	ChannelID string `json:"channel_id" url:"channel_id"`
+	// The name of the Discord channel, omitted when unknown.
+	ChannelName *string `json:"channel_name,omitempty" url:"channel_name,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (d *DiscordInfo) GetChannelID() string {
+	if d == nil {
+		return ""
+	}
+	return d.ChannelID
+}
+
+func (d *DiscordInfo) GetChannelName() *string {
+	if d == nil {
+		return nil
+	}
+	return d.ChannelName
+}
+
+func (d *DiscordInfo) GetExtraProperties() map[string]interface{} {
+	if d == nil {
+		return nil
+	}
+	return d.extraProperties
+}
+
+func (d *DiscordInfo) require(field *big.Int) {
+	next := new(big.Int)
+	if d.explicitFields != nil {
+		next.Set(d.explicitFields)
+	}
+	next.Or(next, field)
+	d.explicitFields = next
+}
+
+// SetChannelID sets the ChannelID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (d *DiscordInfo) SetChannelID(channelID string) {
+	d.ChannelID = channelID
+	d.require(discordInfoFieldChannelID)
+}
+
+// SetChannelName sets the ChannelName field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (d *DiscordInfo) SetChannelName(channelName *string) {
+	d.ChannelName = channelName
+	d.require(discordInfoFieldChannelName)
+}
+
+func (d *DiscordInfo) UnmarshalJSON(data []byte) error {
+	type unmarshaler DiscordInfo
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*d = DiscordInfo(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *d)
+	if err != nil {
+		return err
+	}
+	d.extraProperties = extraProperties
+	d.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (d *DiscordInfo) MarshalJSON() ([]byte, error) {
+	type embed DiscordInfo
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*d),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, d.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (d *DiscordInfo) String() string {
+	if d == nil {
+		return "<nil>"
+	}
+	if len(d.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(d.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(d); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", d)
+}
+
+var (
 	emailActivityFieldAccountID  = big.NewInt(1 << 0)
 	emailActivityFieldHappenedAt = big.NewInt(1 << 1)
 	emailActivityFieldID         = big.NewInt(1 << 2)
@@ -5763,16 +5893,18 @@ var (
 	emailMessageInfoFieldFromEmail                  = big.NewInt(1 << 2)
 	emailMessageInfoFieldMessageID                  = big.NewInt(1 << 3)
 	emailMessageInfoFieldOpens                      = big.NewInt(1 << 4)
-	emailMessageInfoFieldSenderAuthenticationStatus = big.NewInt(1 << 5)
-	emailMessageInfoFieldToEmails                   = big.NewInt(1 << 6)
+	emailMessageInfoFieldReplyToEmails              = big.NewInt(1 << 5)
+	emailMessageInfoFieldSenderAuthenticationStatus = big.NewInt(1 << 6)
+	emailMessageInfoFieldToEmails                   = big.NewInt(1 << 7)
 )
 
 // emailMessageInfoNullableFields maps the wire names of EmailMessageInfo's nullable fields (required or optional) to their field bits.
 var emailMessageInfoNullableFields = map[string]*big.Int{
-	"bcc_emails": emailMessageInfoFieldBccEmails,
-	"cc_emails":  emailMessageInfoFieldCcEmails,
-	"opens":      emailMessageInfoFieldOpens,
-	"to_emails":  emailMessageInfoFieldToEmails,
+	"bcc_emails":      emailMessageInfoFieldBccEmails,
+	"cc_emails":       emailMessageInfoFieldCcEmails,
+	"opens":           emailMessageInfoFieldOpens,
+	"reply_to_emails": emailMessageInfoFieldReplyToEmails,
+	"to_emails":       emailMessageInfoFieldToEmails,
 }
 
 type EmailMessageInfo struct {
@@ -5789,13 +5921,17 @@ type EmailMessageInfo struct {
 	// Open tracking is approximate: clients that prefetch images (such as Apple Mail Privacy Protection)
 	// can report opens that never happened, and clients that block images report none.
 	Opens []*EmailEvent `json:"opens,omitempty" url:"opens,omitempty"`
+	// The email addresses in the Reply-To header of the message, which can differ from from_email.
+	// Empty when Pylon has no Reply-To recorded for the email.
+	ReplyToEmails []string `json:"reply_to_emails,omitempty" url:"reply_to_emails,omitempty"`
 	// The SPF/DKIM sender authentication result recorded by Pylon's inbound mail provider.
 	// One of "pass", "fail", or "unknown".
-	// "fail" means SPF failed outright, or the message carried a DKIM signature that did not validate.
+	// "fail" means SPF failed outright with no valid DKIM signature from the From domain, or the message carried a DKIM signature that did not validate.
 	// "pass" means SPF passed, or a DKIM signature validated.
 	// "unknown" means nothing vouched for the sender and must not be read as a pass. It covers
 	// mail Pylon sent, mail synced from a personal email integration, submissions stored as email
-	// messages, and senders whose domain published no SPF or DKIM records to check against.
+	// messages, senders whose domain published no SPF or DKIM records to check against, and mail the
+	// provider did not scan that has no valid DKIM signature from the From domain.
 	SenderAuthenticationStatus string `json:"sender_authentication_status" url:"sender_authentication_status"`
 	// The email addresses of the recipients of the message.
 	ToEmails []string `json:"to_emails,omitempty" url:"to_emails,omitempty"`
@@ -5840,6 +5976,13 @@ func (e *EmailMessageInfo) GetOpens() []*EmailEvent {
 		return nil
 	}
 	return e.Opens
+}
+
+func (e *EmailMessageInfo) GetReplyToEmails() []string {
+	if e == nil {
+		return nil
+	}
+	return e.ReplyToEmails
 }
 
 func (e *EmailMessageInfo) GetSenderAuthenticationStatus() string {
@@ -5905,6 +6048,13 @@ func (e *EmailMessageInfo) SetMessageID(messageID string) {
 func (e *EmailMessageInfo) SetOpens(opens []*EmailEvent) {
 	e.Opens = opens
 	e.require(emailMessageInfoFieldOpens)
+}
+
+// SetReplyToEmails sets the ReplyToEmails field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (e *EmailMessageInfo) SetReplyToEmails(replyToEmails []string) {
+	e.ReplyToEmails = replyToEmails
+	e.require(emailMessageInfoFieldReplyToEmails)
 }
 
 // SetSenderAuthenticationStatus sets the SenderAuthenticationStatus field and marks it as non-optional;
@@ -12233,51 +12383,52 @@ var (
 	issueFieldCustomFields                      = big.NewInt(1 << 17)
 	issueFieldCustomerPortalTitle               = big.NewInt(1 << 18)
 	issueFieldCustomerPortalVisible             = big.NewInt(1 << 19)
-	issueFieldExternalIncidents                 = big.NewInt(1 << 20)
-	issueFieldExternalIssues                    = big.NewInt(1 << 21)
-	issueFieldFirstResolutionTime               = big.NewInt(1 << 22)
-	issueFieldFirstResponseAssigneeIDAtBreach   = big.NewInt(1 << 23)
-	issueFieldFirstResponseBreachTime           = big.NewInt(1 << 24)
-	issueFieldFirstResponseBreached             = big.NewInt(1 << 25)
-	issueFieldFirstResponseResolvingUserID      = big.NewInt(1 << 26)
-	issueFieldFirstResponseSeconds              = big.NewInt(1 << 27)
-	issueFieldFirstResponseTime                 = big.NewInt(1 << 28)
-	issueFieldFollowUp                          = big.NewInt(1 << 29)
-	issueFieldGoogleChat                        = big.NewInt(1 << 30)
-	issueFieldID                                = big.NewInt(1 << 31)
-	issueFieldIsIssueGroup                      = big.NewInt(1 << 32)
-	issueFieldLatestCustomerMessageTime         = big.NewInt(1 << 33)
-	issueFieldLatestMessageTime                 = big.NewInt(1 << 34)
-	issueFieldLatestVendorMessageTime           = big.NewInt(1 << 35)
-	issueFieldLink                              = big.NewInt(1 << 36)
-	issueFieldMicrosoftTeams                    = big.NewInt(1 << 37)
-	issueFieldNextReply                         = big.NewInt(1 << 38)
-	issueFieldNumber                            = big.NewInt(1 << 39)
-	issueFieldNumberOfTouches                   = big.NewInt(1 << 40)
-	issueFieldParentIssueGroup                  = big.NewInt(1 << 41)
-	issueFieldReopened                          = big.NewInt(1 << 42)
-	issueFieldRequester                         = big.NewInt(1 << 43)
-	issueFieldResolutionAssigneeIDAtBreach      = big.NewInt(1 << 44)
-	issueFieldResolutionBreachTime              = big.NewInt(1 << 45)
-	issueFieldResolutionBreached                = big.NewInt(1 << 46)
-	issueFieldResolutionResolvingUserID         = big.NewInt(1 << 47)
-	issueFieldResolutionSeconds                 = big.NewInt(1 << 48)
-	issueFieldResolutionTime                    = big.NewInt(1 << 49)
-	issueFieldSlack                             = big.NewInt(1 << 50)
-	issueFieldSnoozedUntilTime                  = big.NewInt(1 << 51)
-	issueFieldSource                            = big.NewInt(1 << 52)
-	issueFieldState                             = big.NewInt(1 << 53)
-	issueFieldTags                              = big.NewInt(1 << 54)
-	issueFieldTeam                              = big.NewInt(1 << 55)
-	issueFieldTeamSlas                          = big.NewInt(1 << 56)
-	issueFieldTimeInStateSeconds                = big.NewInt(1 << 57)
-	issueFieldTimeInStatusSeconds               = big.NewInt(1 << 58)
-	issueFieldTitle                             = big.NewInt(1 << 59)
-	issueFieldType                              = big.NewInt(1 << 60)
-	issueFieldUpdatedAt                         = big.NewInt(1 << 61)
-	issueFieldWhatsappConversationType          = big.NewInt(1 << 62)
-	issueFieldWorkspaceEmail                    = big.NewInt(0).Lsh(big.NewInt(1), 63)
-	issueFieldWorkspacePhoneNumber              = big.NewInt(0).Lsh(big.NewInt(1), 64)
+	issueFieldDiscord                           = big.NewInt(1 << 20)
+	issueFieldExternalIncidents                 = big.NewInt(1 << 21)
+	issueFieldExternalIssues                    = big.NewInt(1 << 22)
+	issueFieldFirstResolutionTime               = big.NewInt(1 << 23)
+	issueFieldFirstResponseAssigneeIDAtBreach   = big.NewInt(1 << 24)
+	issueFieldFirstResponseBreachTime           = big.NewInt(1 << 25)
+	issueFieldFirstResponseBreached             = big.NewInt(1 << 26)
+	issueFieldFirstResponseResolvingUserID      = big.NewInt(1 << 27)
+	issueFieldFirstResponseSeconds              = big.NewInt(1 << 28)
+	issueFieldFirstResponseTime                 = big.NewInt(1 << 29)
+	issueFieldFollowUp                          = big.NewInt(1 << 30)
+	issueFieldGoogleChat                        = big.NewInt(1 << 31)
+	issueFieldID                                = big.NewInt(1 << 32)
+	issueFieldIsIssueGroup                      = big.NewInt(1 << 33)
+	issueFieldLatestCustomerMessageTime         = big.NewInt(1 << 34)
+	issueFieldLatestMessageTime                 = big.NewInt(1 << 35)
+	issueFieldLatestVendorMessageTime           = big.NewInt(1 << 36)
+	issueFieldLink                              = big.NewInt(1 << 37)
+	issueFieldMicrosoftTeams                    = big.NewInt(1 << 38)
+	issueFieldNextReply                         = big.NewInt(1 << 39)
+	issueFieldNumber                            = big.NewInt(1 << 40)
+	issueFieldNumberOfTouches                   = big.NewInt(1 << 41)
+	issueFieldParentIssueGroup                  = big.NewInt(1 << 42)
+	issueFieldReopened                          = big.NewInt(1 << 43)
+	issueFieldRequester                         = big.NewInt(1 << 44)
+	issueFieldResolutionAssigneeIDAtBreach      = big.NewInt(1 << 45)
+	issueFieldResolutionBreachTime              = big.NewInt(1 << 46)
+	issueFieldResolutionBreached                = big.NewInt(1 << 47)
+	issueFieldResolutionResolvingUserID         = big.NewInt(1 << 48)
+	issueFieldResolutionSeconds                 = big.NewInt(1 << 49)
+	issueFieldResolutionTime                    = big.NewInt(1 << 50)
+	issueFieldSlack                             = big.NewInt(1 << 51)
+	issueFieldSnoozedUntilTime                  = big.NewInt(1 << 52)
+	issueFieldSource                            = big.NewInt(1 << 53)
+	issueFieldState                             = big.NewInt(1 << 54)
+	issueFieldTags                              = big.NewInt(1 << 55)
+	issueFieldTeam                              = big.NewInt(1 << 56)
+	issueFieldTeamSlas                          = big.NewInt(1 << 57)
+	issueFieldTimeInStateSeconds                = big.NewInt(1 << 58)
+	issueFieldTimeInStatusSeconds               = big.NewInt(1 << 59)
+	issueFieldTitle                             = big.NewInt(1 << 60)
+	issueFieldType                              = big.NewInt(1 << 61)
+	issueFieldUpdatedAt                         = big.NewInt(1 << 62)
+	issueFieldWhatsappConversationType          = big.NewInt(0).Lsh(big.NewInt(1), 63)
+	issueFieldWorkspaceEmail                    = big.NewInt(0).Lsh(big.NewInt(1), 64)
+	issueFieldWorkspacePhoneNumber              = big.NewInt(0).Lsh(big.NewInt(1), 65)
 )
 
 // issueNullableFields maps the wire names of Issue's nullable fields (required or optional) to their field bits.
@@ -12328,7 +12479,8 @@ type Issue struct {
 	// The customer-facing title displayed in the customer portal, separate from the internal issue title.
 	CustomerPortalTitle string `json:"customer_portal_title" url:"customer_portal_title"`
 	// Whether the issue is visible in the customer portal.
-	CustomerPortalVisible bool `json:"customer_portal_visible" url:"customer_portal_visible"`
+	CustomerPortalVisible bool         `json:"customer_portal_visible" url:"customer_portal_visible"`
+	Discord               *DiscordInfo `json:"discord,omitempty" url:"discord,omitempty"`
 	// Incidents from incident.io or Rootly linked to this issue.
 	ExternalIncidents []*ExternalIncident `json:"external_incidents,omitempty" url:"external_incidents,omitempty"`
 	// The external issues associated with the issue, if any.
@@ -12563,6 +12715,13 @@ func (i *Issue) GetCustomerPortalVisible() bool {
 		return false
 	}
 	return i.CustomerPortalVisible
+}
+
+func (i *Issue) GetDiscord() *DiscordInfo {
+	if i == nil {
+		return nil
+	}
+	return i.Discord
 }
 
 func (i *Issue) GetExternalIncidents() []*ExternalIncident {
@@ -13034,6 +13193,13 @@ func (i *Issue) SetCustomerPortalTitle(customerPortalTitle string) {
 func (i *Issue) SetCustomerPortalVisible(customerPortalVisible bool) {
 	i.CustomerPortalVisible = customerPortalVisible
 	i.require(issueFieldCustomerPortalVisible)
+}
+
+// SetDiscord sets the Discord field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *Issue) SetDiscord(discord *DiscordInfo) {
+	i.Discord = discord
+	i.require(issueFieldDiscord)
 }
 
 // SetExternalIncidents sets the ExternalIncidents field and marks it as non-optional;
@@ -14021,12 +14187,13 @@ func (i *IssueGroupMutationResponseBody) String() string {
 
 var (
 	issueThreadFieldChannelID    = big.NewInt(1 << 0)
-	issueThreadFieldDeliveryMode = big.NewInt(1 << 1)
-	issueThreadFieldID           = big.NewInt(1 << 2)
-	issueThreadFieldIssueID      = big.NewInt(1 << 3)
-	issueThreadFieldName         = big.NewInt(1 << 4)
-	issueThreadFieldSource       = big.NewInt(1 << 5)
-	issueThreadFieldThreadID     = big.NewInt(1 << 6)
+	issueThreadFieldChannelName  = big.NewInt(1 << 1)
+	issueThreadFieldDeliveryMode = big.NewInt(1 << 2)
+	issueThreadFieldID           = big.NewInt(1 << 3)
+	issueThreadFieldIssueID      = big.NewInt(1 << 4)
+	issueThreadFieldName         = big.NewInt(1 << 5)
+	issueThreadFieldSource       = big.NewInt(1 << 6)
+	issueThreadFieldThreadID     = big.NewInt(1 << 7)
 )
 
 // A thread of notes on an issue, for internal discussions not visible to the customer.
@@ -14035,6 +14202,8 @@ var (
 type IssueThread struct {
 	// The ID of the channel that the thread belongs to, if the thread is being synced with a chat platform.
 	ChannelID *string `json:"channel_id,omitempty" url:"channel_id,omitempty"`
+	// The name of the Slack channel the thread is synced with, without the leading #. Omitted for threads that aren't in Slack, or when Pylon doesn't know the name.
+	ChannelName *string `json:"channel_name,omitempty" url:"channel_name,omitempty"`
 	// The destination for messages in this thread, such as slack, email, or linear. None for Pylon-only threads.
 	//
 	// Known values: `email`, `slack`, `chat_widget`, `customer_portal`, `none`, `microsoft_teams`, `microsoft_teams_chat`, `discord`, `google_chat`, `whatsapp`, `telegram`, `sms`, `linear`, `jira`, `github`, `asana`, `shortcut`, `zendesk`, `salesforce_service`, `intercom`, `freshdesk`, `jira_service_management`, `hubspot_service`. This list is not exhaustive.
@@ -14062,6 +14231,13 @@ func (i *IssueThread) GetChannelID() *string {
 		return nil
 	}
 	return i.ChannelID
+}
+
+func (i *IssueThread) GetChannelName() *string {
+	if i == nil {
+		return nil
+	}
+	return i.ChannelName
 }
 
 func (i *IssueThread) GetDeliveryMode() string {
@@ -14127,6 +14303,13 @@ func (i *IssueThread) require(field *big.Int) {
 func (i *IssueThread) SetChannelID(channelID *string) {
 	i.ChannelID = channelID
 	i.require(issueThreadFieldChannelID)
+}
+
+// SetChannelName sets the ChannelName field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *IssueThread) SetChannelName(channelName *string) {
+	i.ChannelName = channelName
+	i.require(issueThreadFieldChannelName)
 }
 
 // SetDeliveryMode sets the DeliveryMode field and marks it as non-optional;
@@ -18040,6 +18223,7 @@ var (
 	routeRedirectFieldLanguage   = big.NewInt(1 << 3)
 	routeRedirectFieldObjectID   = big.NewInt(1 << 4)
 	routeRedirectFieldObjectType = big.NewInt(1 << 5)
+	routeRedirectFieldToURL      = big.NewInt(1 << 6)
 )
 
 type RouteRedirect struct {
@@ -18051,10 +18235,12 @@ type RouteRedirect struct {
 	ID string `json:"id" url:"id"`
 	// The language of the object to redirect to.
 	Language *string `json:"language,omitempty" url:"language,omitempty"`
-	// The ID of the object to redirect to. Empty when object_type is knowledgebase.
+	// The ID of the object to redirect to. Empty when object_type is knowledgebase or external_url.
 	ObjectID string `json:"object_id" url:"object_id"`
-	// The type of the object to redirect to: article, collection, or knowledgebase for the knowledge base homepage.
+	// The type of the object to redirect to: article, collection, knowledgebase for the knowledge base homepage, or external_url for an external URL.
 	ObjectType string `json:"object_type" url:"object_type"`
+	// The external URL to redirect to when object_type is external_url.
+	ToURL *string `json:"to_url,omitempty" url:"to_url,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -18103,6 +18289,13 @@ func (r *RouteRedirect) GetObjectType() string {
 		return ""
 	}
 	return r.ObjectType
+}
+
+func (r *RouteRedirect) GetToURL() *string {
+	if r == nil {
+		return nil
+	}
+	return r.ToURL
 }
 
 func (r *RouteRedirect) GetExtraProperties() map[string]interface{} {
@@ -18161,6 +18354,13 @@ func (r *RouteRedirect) SetObjectID(objectID string) {
 func (r *RouteRedirect) SetObjectType(objectType string) {
 	r.ObjectType = objectType
 	r.require(routeRedirectFieldObjectType)
+}
+
+// SetToURL sets the ToURL field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *RouteRedirect) SetToURL(toURL *string) {
+	r.ToURL = toURL
+	r.require(routeRedirectFieldToURL)
 }
 
 func (r *RouteRedirect) UnmarshalJSON(data []byte) error {
@@ -18854,13 +19054,16 @@ func (s *SLATimes) String() string {
 
 var (
 	slackInfoFieldChannelID   = big.NewInt(1 << 0)
-	slackInfoFieldMessageTs   = big.NewInt(1 << 1)
-	slackInfoFieldWorkspaceID = big.NewInt(1 << 2)
+	slackInfoFieldChannelName = big.NewInt(1 << 1)
+	slackInfoFieldMessageTs   = big.NewInt(1 << 2)
+	slackInfoFieldWorkspaceID = big.NewInt(1 << 3)
 )
 
 type SlackInfo struct {
 	// The Slack channel ID associated with the issue.
 	ChannelID string `json:"channel_id" url:"channel_id"`
+	// The name of the Slack channel, without the leading #. Omitted when Pylon doesn't know the name.
+	ChannelName *string `json:"channel_name,omitempty" url:"channel_name,omitempty"`
 	// The root message ID of slack message that started issue.
 	MessageTs string `json:"message_ts" url:"message_ts"`
 	// The Slack workspace ID associated with the issue.
@@ -18878,6 +19081,13 @@ func (s *SlackInfo) GetChannelID() string {
 		return ""
 	}
 	return s.ChannelID
+}
+
+func (s *SlackInfo) GetChannelName() *string {
+	if s == nil {
+		return nil
+	}
+	return s.ChannelName
 }
 
 func (s *SlackInfo) GetMessageTs() string {
@@ -18915,6 +19125,13 @@ func (s *SlackInfo) require(field *big.Int) {
 func (s *SlackInfo) SetChannelID(channelID string) {
 	s.ChannelID = channelID
 	s.require(slackInfoFieldChannelID)
+}
+
+// SetChannelName sets the ChannelName field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SlackInfo) SetChannelName(channelName *string) {
+	s.ChannelName = channelName
+	s.require(slackInfoFieldChannelName)
 }
 
 // SetMessageTs sets the MessageTs field and marks it as non-optional;
