@@ -52,6 +52,9 @@ func (r *RawClient) Create(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
+	if request.IdempotencyKey != nil {
+		headers.Add("Idempotency-Key", *request.IdempotencyKey)
+	}
 	headers.Add("Content-Type", "application/json")
 	var response *pylon.CreateIssueResponseBody
 	raw, err := r.caller.Call(

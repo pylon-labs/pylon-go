@@ -130,31 +130,34 @@ func (i *IssuesBulkUpdateRequest) MarshalJSON() ([]byte, error) {
 }
 
 var (
-	issuesCreateRequestFieldAccountID             = big.NewInt(1 << 0)
-	issuesCreateRequestFieldAssigneeID            = big.NewInt(1 << 1)
-	issuesCreateRequestFieldAttachmentURLs        = big.NewInt(1 << 2)
-	issuesCreateRequestFieldAuthorUnverified      = big.NewInt(1 << 3)
-	issuesCreateRequestFieldBodyHTML              = big.NewInt(1 << 4)
-	issuesCreateRequestFieldContactID             = big.NewInt(1 << 5)
-	issuesCreateRequestFieldCreatedAt             = big.NewInt(1 << 6)
-	issuesCreateRequestFieldCustomFields          = big.NewInt(1 << 7)
-	issuesCreateRequestFieldCustomIssueSourceID   = big.NewInt(1 << 8)
-	issuesCreateRequestFieldCustomerPortalVisible = big.NewInt(1 << 9)
-	issuesCreateRequestFieldDestinationMetadata   = big.NewInt(1 << 10)
-	issuesCreateRequestFieldPriority              = big.NewInt(1 << 11)
-	issuesCreateRequestFieldRequesterAvatarURL    = big.NewInt(1 << 12)
-	issuesCreateRequestFieldRequesterEmail        = big.NewInt(1 << 13)
-	issuesCreateRequestFieldRequesterID           = big.NewInt(1 << 14)
-	issuesCreateRequestFieldRequesterName         = big.NewInt(1 << 15)
-	issuesCreateRequestFieldRequesterPhoneNumber  = big.NewInt(1 << 16)
-	issuesCreateRequestFieldTags                  = big.NewInt(1 << 17)
-	issuesCreateRequestFieldTeamID                = big.NewInt(1 << 18)
-	issuesCreateRequestFieldTitle                 = big.NewInt(1 << 19)
-	issuesCreateRequestFieldType                  = big.NewInt(1 << 20)
-	issuesCreateRequestFieldUserID                = big.NewInt(1 << 21)
+	issuesCreateRequestFieldIdempotencyKey        = big.NewInt(1 << 0)
+	issuesCreateRequestFieldAccountID             = big.NewInt(1 << 1)
+	issuesCreateRequestFieldAssigneeID            = big.NewInt(1 << 2)
+	issuesCreateRequestFieldAttachmentURLs        = big.NewInt(1 << 3)
+	issuesCreateRequestFieldAuthorUnverified      = big.NewInt(1 << 4)
+	issuesCreateRequestFieldBodyHTML              = big.NewInt(1 << 5)
+	issuesCreateRequestFieldContactID             = big.NewInt(1 << 6)
+	issuesCreateRequestFieldCreatedAt             = big.NewInt(1 << 7)
+	issuesCreateRequestFieldCustomFields          = big.NewInt(1 << 8)
+	issuesCreateRequestFieldCustomIssueSourceID   = big.NewInt(1 << 9)
+	issuesCreateRequestFieldCustomerPortalVisible = big.NewInt(1 << 10)
+	issuesCreateRequestFieldDestinationMetadata   = big.NewInt(1 << 11)
+	issuesCreateRequestFieldPriority              = big.NewInt(1 << 12)
+	issuesCreateRequestFieldRequesterAvatarURL    = big.NewInt(1 << 13)
+	issuesCreateRequestFieldRequesterEmail        = big.NewInt(1 << 14)
+	issuesCreateRequestFieldRequesterID           = big.NewInt(1 << 15)
+	issuesCreateRequestFieldRequesterName         = big.NewInt(1 << 16)
+	issuesCreateRequestFieldRequesterPhoneNumber  = big.NewInt(1 << 17)
+	issuesCreateRequestFieldTags                  = big.NewInt(1 << 18)
+	issuesCreateRequestFieldTeamID                = big.NewInt(1 << 19)
+	issuesCreateRequestFieldTitle                 = big.NewInt(1 << 20)
+	issuesCreateRequestFieldType                  = big.NewInt(1 << 21)
+	issuesCreateRequestFieldUserID                = big.NewInt(1 << 22)
 )
 
 type IssuesCreateRequest struct {
+	// Optional key of 1 to 255 characters that makes retries safe, such as your own incident or request ID. A retry with the same key and request body returns the issue the first request created instead of creating another one. Scoped to the organization and retained for 14 days. Not supported for drafts.
+	IdempotencyKey *string `json:"-" url:"-"`
 	// The account that this issue belongs to. If requester_id is also provided, the requester must belong to this account. If requester_email is provided, the contact is found or created in this account.
 	AccountID *string `json:"account_id,omitempty" url:"-"`
 	// The user the issue should be assigned to.
@@ -210,6 +213,13 @@ func (i *IssuesCreateRequest) require(field *big.Int) {
 	}
 	next.Or(next, field)
 	i.explicitFields = next
+}
+
+// SetIdempotencyKey sets the IdempotencyKey field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *IssuesCreateRequest) SetIdempotencyKey(idempotencyKey *string) {
+	i.IdempotencyKey = idempotencyKey
+	i.require(issuesCreateRequestFieldIdempotencyKey)
 }
 
 // SetAccountID sets the AccountID field and marks it as non-optional;
@@ -1281,7 +1291,8 @@ var (
 	issuesReplyRequestFieldDisallowStateTransition = big.NewInt(1 << 5)
 	issuesReplyRequestFieldEmailInfo               = big.NewInt(1 << 6)
 	issuesReplyRequestFieldMessageID               = big.NewInt(1 << 7)
-	issuesReplyRequestFieldUserID                  = big.NewInt(1 << 8)
+	issuesReplyRequestFieldSuppressLinkPreviews    = big.NewInt(1 << 8)
+	issuesReplyRequestFieldUserID                  = big.NewInt(1 << 9)
 )
 
 type IssuesReplyRequest struct {
@@ -1299,6 +1310,8 @@ type IssuesReplyRequest struct {
 	EmailInfo               *CreateIssueReplyEmailInfo `json:"email_info,omitempty" url:"-"`
 	// The top-level Pylon message ID to reply to, from the `id` field returned by GET /issues/{id}/messages. The message must belong to the issue in the request path and must be customer-visible, not an internal note. This selects the external conversation or thread where the reply is delivered. For email, it also sets the In-Reply-To and References chain. Do not use a provider-specific message ID or email_info.message_id.
 	MessageID string `json:"message_id" url:"-"`
+	// Set to true to stop Slack from showing link and media previews for URLs in this reply. Only affects replies delivered to Slack. Defaults to false.
+	SuppressLinkPreviews *bool `json:"suppress_link_previews,omitempty" url:"-"`
 	// Optional user ID to post the message as. Only one of user_id or contact_id can be provided. A token that acts as a non-admin teammate may only use that teammate's own ID.
 	UserID *string `json:"user_id,omitempty" url:"-"`
 
@@ -1369,6 +1382,13 @@ func (i *IssuesReplyRequest) SetEmailInfo(emailInfo *CreateIssueReplyEmailInfo) 
 func (i *IssuesReplyRequest) SetMessageID(messageID string) {
 	i.MessageID = messageID
 	i.require(issuesReplyRequestFieldMessageID)
+}
+
+// SetSuppressLinkPreviews sets the SuppressLinkPreviews field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *IssuesReplyRequest) SetSuppressLinkPreviews(suppressLinkPreviews *bool) {
+	i.SuppressLinkPreviews = suppressLinkPreviews
+	i.require(issuesReplyRequestFieldSuppressLinkPreviews)
 }
 
 // SetUserID sets the UserID field and marks it as non-optional;

@@ -14,6 +14,7 @@ var (
 	knowledgeBasesRouteRedirectsCreateRequestFieldLanguage        = big.NewInt(1 << 2)
 	knowledgeBasesRouteRedirectsCreateRequestFieldObjectID        = big.NewInt(1 << 3)
 	knowledgeBasesRouteRedirectsCreateRequestFieldObjectType      = big.NewInt(1 << 4)
+	knowledgeBasesRouteRedirectsCreateRequestFieldToURL           = big.NewInt(1 << 5)
 )
 
 type KnowledgeBasesRouteRedirectsCreateRequest struct {
@@ -21,12 +22,14 @@ type KnowledgeBasesRouteRedirectsCreateRequest struct {
 	KnowledgeBaseID string `json:"-" url:"-"`
 	// The path to redirect from.
 	FromPath string `json:"from_path" url:"-"`
-	// Language of the object to redirect to. If not specified, the default language of the knowledge base will be used.
+	// Language of the object to redirect to. If not specified, the default language of the knowledge base will be used. Not supported when object_type is "external_url".
 	Language *string `json:"language,omitempty" url:"-"`
-	// The ID of the article or collection to redirect to. Omit when object_type is "knowledgebase".
+	// The ID of the article or collection to redirect to. Omit when object_type is "knowledgebase" or "external_url".
 	ObjectID *string `json:"object_id,omitempty" url:"-"`
-	// The type of the object to redirect to: "article", "collection", or "knowledgebase" for the knowledge base homepage.
+	// The type of the object to redirect to: "article", "collection", "knowledgebase" for the knowledge base homepage, or "external_url" for an external URL.
 	ObjectType string `json:"object_type" url:"-"`
+	// The external http:// or https:// URL to redirect to. Required when object_type is "external_url"; omit otherwise.
+	ToURL *string `json:"to_url,omitempty" url:"-"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -74,6 +77,13 @@ func (k *KnowledgeBasesRouteRedirectsCreateRequest) SetObjectID(objectID *string
 func (k *KnowledgeBasesRouteRedirectsCreateRequest) SetObjectType(objectType string) {
 	k.ObjectType = objectType
 	k.require(knowledgeBasesRouteRedirectsCreateRequestFieldObjectType)
+}
+
+// SetToURL sets the ToURL field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KnowledgeBasesRouteRedirectsCreateRequest) SetToURL(toURL *string) {
+	k.ToURL = toURL
+	k.require(knowledgeBasesRouteRedirectsCreateRequestFieldToURL)
 }
 
 func (k *KnowledgeBasesRouteRedirectsCreateRequest) UnmarshalJSON(data []byte) error {
