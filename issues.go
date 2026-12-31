@@ -4379,15 +4379,18 @@ func (m *MergeIssuesResponseBody) String() string {
 }
 
 var (
-	searchIssuesResponseBodyFieldData       = big.NewInt(1 << 0)
-	searchIssuesResponseBodyFieldPagination = big.NewInt(1 << 1)
-	searchIssuesResponseBodyFieldRequestID  = big.NewInt(1 << 2)
+	searchIssuesResponseBodyFieldData              = big.NewInt(1 << 0)
+	searchIssuesResponseBodyFieldPagination        = big.NewInt(1 << 1)
+	searchIssuesResponseBodyFieldPermissionLimited = big.NewInt(1 << 2)
+	searchIssuesResponseBodyFieldRequestID         = big.NewInt(1 << 3)
 )
 
 type SearchIssuesResponseBody struct {
 	Data       []*Issue    `json:"data" url:"data"`
 	Pagination *Pagination `json:"pagination,omitempty" url:"pagination,omitempty"`
-	RequestID  string      `json:"request_id" url:"request_id"`
+	// Whether the caller's permissions may leave out issues that match the search. It depends only on the caller's access, not on which issues matched.
+	PermissionLimited *bool  `json:"permission_limited,omitempty" url:"permission_limited,omitempty"`
+	RequestID         string `json:"request_id" url:"request_id"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -4408,6 +4411,13 @@ func (s *SearchIssuesResponseBody) GetPagination() *Pagination {
 		return nil
 	}
 	return s.Pagination
+}
+
+func (s *SearchIssuesResponseBody) GetPermissionLimited() *bool {
+	if s == nil {
+		return nil
+	}
+	return s.PermissionLimited
 }
 
 func (s *SearchIssuesResponseBody) GetRequestID() string {
@@ -4445,6 +4455,13 @@ func (s *SearchIssuesResponseBody) SetData(data []*Issue) {
 func (s *SearchIssuesResponseBody) SetPagination(pagination *Pagination) {
 	s.Pagination = pagination
 	s.require(searchIssuesResponseBodyFieldPagination)
+}
+
+// SetPermissionLimited sets the PermissionLimited field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SearchIssuesResponseBody) SetPermissionLimited(permissionLimited *bool) {
+	s.PermissionLimited = permissionLimited
+	s.require(searchIssuesResponseBodyFieldPermissionLimited)
 }
 
 // SetRequestID sets the RequestID field and marks it as non-optional;

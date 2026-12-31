@@ -36,7 +36,7 @@ type CallRecordingsCreateRequest struct {
 	CalendarUID *string `json:"calendar_uid,omitempty" url:"-"`
 	// The transcript, one entry per utterance. `custom_call_recorder` takes its transcript only from this field and ignores a plain-text transcript.
 	CallRecordingMessages []*CreateCallRecordingMessageRequest `json:"call_recording_messages" url:"-"`
-	// Custom fields to set on the call recording. Use slugs from GET /custom-fields?object_type=meeting. Each entry needs a slug and either value or values, not both.
+	// Custom fields to set on the call recording. Use slugs from GET /custom-fields?object_type=meeting. Each entry needs a slug and either value or values, not both. Recordings of the same meeting share custom fields. If more than one recording sets the same field, the latest value replaces the earlier one.
 	CustomFields []*CustomFieldValue `json:"custom_fields,omitempty" url:"-"`
 	// When the call ended, in RFC3339 format (e.g. 2025-01-01T01:00:00Z).
 	EndTime time.Time `json:"end_time" url:"-"`
@@ -701,9 +701,9 @@ type CreateCallRecordingMessageRequest struct {
 	MessageAtMs *int64 `json:"message_at_ms,omitempty" url:"message_at_ms,omitempty"`
 	// What the speaker said. Must not be empty.
 	MessageContent string `json:"message_content" url:"message_content"`
-	// The speaker's email. Must appear in participant_emails or match primary_user_email (case-insensitive). Each message needs speaker_email, speaker_name, or both.
+	// The speaker's email. When provided, must appear in participant_emails or match primary_user_email (case-insensitive). Omit both speaker_email and speaker_name if the speaker is unknown.
 	SpeakerEmail *string `json:"speaker_email,omitempty" url:"speaker_email,omitempty"`
-	// The speaker's display name. Each message needs speaker_email, speaker_name, or both.
+	// The speaker's display name. Defaults to "Unknown Speaker" when both speaker_email and speaker_name are empty.
 	SpeakerName *string `json:"speaker_name,omitempty" url:"speaker_name,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
@@ -1374,7 +1374,7 @@ type CallRecordingsUpdateRequest struct {
 	ID string `json:"-" url:"-"`
 	// The account ID to associate with the call recording. Pass an empty string to remove the account association.
 	AccountID *string `json:"account_id,omitempty" url:"-"`
-	// An array of custom fields to set on the call recording. Only passed in fields will be modified.
+	// An array of custom fields to set on the call recording. Only passed in fields will be modified. Recordings of the same meeting share custom fields. If more than one recording sets the same field, the latest value replaces the earlier one.
 	CustomFields []*CustomFieldValue `json:"custom_fields,omitempty" url:"-"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
