@@ -2135,6 +2135,571 @@ func (a *Attachment) String() string {
 }
 
 var (
+	callRecordingMessageFieldContactID      = big.NewInt(1 << 0)
+	callRecordingMessageFieldID             = big.NewInt(1 << 1)
+	callRecordingMessageFieldIsFromCustomer = big.NewInt(1 << 2)
+	callRecordingMessageFieldSpeakerName    = big.NewInt(1 << 3)
+	callRecordingMessageFieldStartTime      = big.NewInt(1 << 4)
+	callRecordingMessageFieldText           = big.NewInt(1 << 5)
+	callRecordingMessageFieldUserID         = big.NewInt(1 << 6)
+)
+
+// callRecordingMessageNullableFields maps the wire names of CallRecordingMessage's nullable fields (required or optional) to their field bits.
+var callRecordingMessageNullableFields = map[string]*big.Int{
+	"contact_id":       callRecordingMessageFieldContactID,
+	"is_from_customer": callRecordingMessageFieldIsFromCustomer,
+	"start_time":       callRecordingMessageFieldStartTime,
+	"user_id":          callRecordingMessageFieldUserID,
+}
+
+type CallRecordingMessage struct {
+	// The ID of the matching contact, if any.
+	ContactID *string `json:"contact_id,omitempty" url:"contact_id,omitempty"`
+	// The ID of the message. IDs can change when a transcript is updated.
+	ID string `json:"id" url:"id"`
+	// Whether the speaker is a customer. Null when unknown.
+	IsFromCustomer *bool `json:"is_from_customer,omitempty" url:"is_from_customer,omitempty"`
+	// The speaker's name.
+	SpeakerName string `json:"speaker_name" url:"speaker_name"`
+	// When the speaker started, in RFC3339 format with fractional seconds. Null when unknown.
+	StartTime *time.Time `json:"start_time,omitempty" url:"start_time,omitempty"`
+	// What the speaker said.
+	Text string `json:"text" url:"text"`
+	// The ID of the matching Pylon user, if any.
+	UserID *string `json:"user_id,omitempty" url:"user_id,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *CallRecordingMessage) GetContactID() *string {
+	if c == nil {
+		return nil
+	}
+	return c.ContactID
+}
+
+func (c *CallRecordingMessage) GetID() string {
+	if c == nil {
+		return ""
+	}
+	return c.ID
+}
+
+func (c *CallRecordingMessage) GetIsFromCustomer() *bool {
+	if c == nil {
+		return nil
+	}
+	return c.IsFromCustomer
+}
+
+func (c *CallRecordingMessage) GetSpeakerName() string {
+	if c == nil {
+		return ""
+	}
+	return c.SpeakerName
+}
+
+func (c *CallRecordingMessage) GetStartTime() *time.Time {
+	if c == nil {
+		return nil
+	}
+	return c.StartTime
+}
+
+func (c *CallRecordingMessage) GetText() string {
+	if c == nil {
+		return ""
+	}
+	return c.Text
+}
+
+func (c *CallRecordingMessage) GetUserID() *string {
+	if c == nil {
+		return nil
+	}
+	return c.UserID
+}
+
+func (c *CallRecordingMessage) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *CallRecordingMessage) require(field *big.Int) {
+	next := new(big.Int)
+	if c.explicitFields != nil {
+		next.Set(c.explicitFields)
+	}
+	next.Or(next, field)
+	c.explicitFields = next
+}
+
+// SetContactID sets the ContactID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CallRecordingMessage) SetContactID(contactID *string) {
+	c.ContactID = contactID
+	c.require(callRecordingMessageFieldContactID)
+}
+
+// SetID sets the ID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CallRecordingMessage) SetID(id string) {
+	c.ID = id
+	c.require(callRecordingMessageFieldID)
+}
+
+// SetIsFromCustomer sets the IsFromCustomer field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CallRecordingMessage) SetIsFromCustomer(isFromCustomer *bool) {
+	c.IsFromCustomer = isFromCustomer
+	c.require(callRecordingMessageFieldIsFromCustomer)
+}
+
+// SetSpeakerName sets the SpeakerName field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CallRecordingMessage) SetSpeakerName(speakerName string) {
+	c.SpeakerName = speakerName
+	c.require(callRecordingMessageFieldSpeakerName)
+}
+
+// SetStartTime sets the StartTime field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CallRecordingMessage) SetStartTime(startTime *time.Time) {
+	c.StartTime = startTime
+	c.require(callRecordingMessageFieldStartTime)
+}
+
+// SetText sets the Text field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CallRecordingMessage) SetText(text string) {
+	c.Text = text
+	c.require(callRecordingMessageFieldText)
+}
+
+// SetUserID sets the UserID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CallRecordingMessage) SetUserID(userID *string) {
+	c.UserID = userID
+	c.require(callRecordingMessageFieldUserID)
+}
+
+func (c *CallRecordingMessage) UnmarshalJSON(data []byte) error {
+	type embed CallRecordingMessage
+	var unmarshaler = struct {
+		embed
+		StartTime *internal.DateTime `json:"start_time,omitempty"`
+	}{
+		embed: embed(*c),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*c = CallRecordingMessage(unmarshaler.embed)
+	c.StartTime = unmarshaler.StartTime.TimePtr()
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	presentFields, err := internal.ExplicitFieldsFromJSON(data, callRecordingMessageNullableFields)
+	if err != nil {
+		return err
+	}
+	if presentFields != nil {
+		c.require(presentFields)
+	}
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *CallRecordingMessage) MarshalJSON() ([]byte, error) {
+	type embed CallRecordingMessage
+	var marshaler = struct {
+		embed
+		StartTime *internal.DateTime `json:"start_time,omitempty"`
+	}{
+		embed:     embed(*c),
+		StartTime: internal.NewOptionalDateTime(c.StartTime),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *CallRecordingMessage) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
+	callRecordingParticipantFieldContactID  = big.NewInt(1 << 0)
+	callRecordingParticipantFieldEmail      = big.NewInt(1 << 1)
+	callRecordingParticipantFieldID         = big.NewInt(1 << 2)
+	callRecordingParticipantFieldIsCustomer = big.NewInt(1 << 3)
+	callRecordingParticipantFieldIsPrimary  = big.NewInt(1 << 4)
+	callRecordingParticipantFieldIsVendor   = big.NewInt(1 << 5)
+	callRecordingParticipantFieldName       = big.NewInt(1 << 6)
+	callRecordingParticipantFieldUserID     = big.NewInt(1 << 7)
+)
+
+// callRecordingParticipantNullableFields maps the wire names of CallRecordingParticipant's nullable fields (required or optional) to their field bits.
+var callRecordingParticipantNullableFields = map[string]*big.Int{
+	"contact_id": callRecordingParticipantFieldContactID,
+	"user_id":    callRecordingParticipantFieldUserID,
+}
+
+type CallRecordingParticipant struct {
+	// The ID of the matching contact, if any.
+	ContactID *string `json:"contact_id,omitempty" url:"contact_id,omitempty"`
+	// The participant's email. May be empty.
+	Email string `json:"email" url:"email"`
+	// The ID of the participant record.
+	ID string `json:"id" url:"id"`
+	// Whether the participant is a customer.
+	IsCustomer bool `json:"is_customer" url:"is_customer"`
+	// Whether this is the recording's primary participant.
+	IsPrimary bool `json:"is_primary" url:"is_primary"`
+	// Whether the participant is from your organization.
+	IsVendor bool `json:"is_vendor" url:"is_vendor"`
+	// The participant's name as reported by the call recorder. May be empty.
+	Name string `json:"name" url:"name"`
+	// The ID of the matching Pylon user, if any.
+	UserID *string `json:"user_id,omitempty" url:"user_id,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *CallRecordingParticipant) GetContactID() *string {
+	if c == nil {
+		return nil
+	}
+	return c.ContactID
+}
+
+func (c *CallRecordingParticipant) GetEmail() string {
+	if c == nil {
+		return ""
+	}
+	return c.Email
+}
+
+func (c *CallRecordingParticipant) GetID() string {
+	if c == nil {
+		return ""
+	}
+	return c.ID
+}
+
+func (c *CallRecordingParticipant) GetIsCustomer() bool {
+	if c == nil {
+		return false
+	}
+	return c.IsCustomer
+}
+
+func (c *CallRecordingParticipant) GetIsPrimary() bool {
+	if c == nil {
+		return false
+	}
+	return c.IsPrimary
+}
+
+func (c *CallRecordingParticipant) GetIsVendor() bool {
+	if c == nil {
+		return false
+	}
+	return c.IsVendor
+}
+
+func (c *CallRecordingParticipant) GetName() string {
+	if c == nil {
+		return ""
+	}
+	return c.Name
+}
+
+func (c *CallRecordingParticipant) GetUserID() *string {
+	if c == nil {
+		return nil
+	}
+	return c.UserID
+}
+
+func (c *CallRecordingParticipant) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *CallRecordingParticipant) require(field *big.Int) {
+	next := new(big.Int)
+	if c.explicitFields != nil {
+		next.Set(c.explicitFields)
+	}
+	next.Or(next, field)
+	c.explicitFields = next
+}
+
+// SetContactID sets the ContactID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CallRecordingParticipant) SetContactID(contactID *string) {
+	c.ContactID = contactID
+	c.require(callRecordingParticipantFieldContactID)
+}
+
+// SetEmail sets the Email field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CallRecordingParticipant) SetEmail(email string) {
+	c.Email = email
+	c.require(callRecordingParticipantFieldEmail)
+}
+
+// SetID sets the ID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CallRecordingParticipant) SetID(id string) {
+	c.ID = id
+	c.require(callRecordingParticipantFieldID)
+}
+
+// SetIsCustomer sets the IsCustomer field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CallRecordingParticipant) SetIsCustomer(isCustomer bool) {
+	c.IsCustomer = isCustomer
+	c.require(callRecordingParticipantFieldIsCustomer)
+}
+
+// SetIsPrimary sets the IsPrimary field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CallRecordingParticipant) SetIsPrimary(isPrimary bool) {
+	c.IsPrimary = isPrimary
+	c.require(callRecordingParticipantFieldIsPrimary)
+}
+
+// SetIsVendor sets the IsVendor field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CallRecordingParticipant) SetIsVendor(isVendor bool) {
+	c.IsVendor = isVendor
+	c.require(callRecordingParticipantFieldIsVendor)
+}
+
+// SetName sets the Name field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CallRecordingParticipant) SetName(name string) {
+	c.Name = name
+	c.require(callRecordingParticipantFieldName)
+}
+
+// SetUserID sets the UserID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CallRecordingParticipant) SetUserID(userID *string) {
+	c.UserID = userID
+	c.require(callRecordingParticipantFieldUserID)
+}
+
+func (c *CallRecordingParticipant) UnmarshalJSON(data []byte) error {
+	type unmarshaler CallRecordingParticipant
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*c = CallRecordingParticipant(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	presentFields, err := internal.ExplicitFieldsFromJSON(data, callRecordingParticipantNullableFields)
+	if err != nil {
+		return err
+	}
+	if presentFields != nil {
+		c.require(presentFields)
+	}
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *CallRecordingParticipant) MarshalJSON() ([]byte, error) {
+	type embed CallRecordingParticipant
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *CallRecordingParticipant) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
+	callRecordingTranscriptFieldCallRecordingID = big.NewInt(1 << 0)
+	callRecordingTranscriptFieldMessages        = big.NewInt(1 << 1)
+	callRecordingTranscriptFieldParticipants    = big.NewInt(1 << 2)
+)
+
+// callRecordingTranscriptNullableFields maps the wire names of CallRecordingTranscript's nullable fields (required or optional) to their field bits.
+var callRecordingTranscriptNullableFields = map[string]*big.Int{
+	"messages":     callRecordingTranscriptFieldMessages,
+	"participants": callRecordingTranscriptFieldParticipants,
+}
+
+type CallRecordingTranscript struct {
+	// The ID of the call recording.
+	CallRecordingID string `json:"call_recording_id" url:"call_recording_id"`
+	// What was said, sorted by start time. Messages with the same start time may not be in the order they were spoken.
+	Messages []*CallRecordingMessage `json:"messages,omitempty" url:"messages,omitempty"`
+	// The people on the call.
+	Participants []*CallRecordingParticipant `json:"participants,omitempty" url:"participants,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *CallRecordingTranscript) GetCallRecordingID() string {
+	if c == nil {
+		return ""
+	}
+	return c.CallRecordingID
+}
+
+func (c *CallRecordingTranscript) GetMessages() []*CallRecordingMessage {
+	if c == nil {
+		return nil
+	}
+	return c.Messages
+}
+
+func (c *CallRecordingTranscript) GetParticipants() []*CallRecordingParticipant {
+	if c == nil {
+		return nil
+	}
+	return c.Participants
+}
+
+func (c *CallRecordingTranscript) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *CallRecordingTranscript) require(field *big.Int) {
+	next := new(big.Int)
+	if c.explicitFields != nil {
+		next.Set(c.explicitFields)
+	}
+	next.Or(next, field)
+	c.explicitFields = next
+}
+
+// SetCallRecordingID sets the CallRecordingID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CallRecordingTranscript) SetCallRecordingID(callRecordingID string) {
+	c.CallRecordingID = callRecordingID
+	c.require(callRecordingTranscriptFieldCallRecordingID)
+}
+
+// SetMessages sets the Messages field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CallRecordingTranscript) SetMessages(messages []*CallRecordingMessage) {
+	c.Messages = messages
+	c.require(callRecordingTranscriptFieldMessages)
+}
+
+// SetParticipants sets the Participants field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CallRecordingTranscript) SetParticipants(participants []*CallRecordingParticipant) {
+	c.Participants = participants
+	c.require(callRecordingTranscriptFieldParticipants)
+}
+
+func (c *CallRecordingTranscript) UnmarshalJSON(data []byte) error {
+	type unmarshaler CallRecordingTranscript
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*c = CallRecordingTranscript(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	presentFields, err := internal.ExplicitFieldsFromJSON(data, callRecordingTranscriptNullableFields)
+	if err != nil {
+		return err
+	}
+	if presentFields != nil {
+		c.require(presentFields)
+	}
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *CallRecordingTranscript) MarshalJSON() ([]byte, error) {
+	type embed CallRecordingTranscript
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *CallRecordingTranscript) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
 	collectionFieldCreatedAt          = big.NewInt(1 << 0)
 	collectionFieldDescription        = big.NewInt(1 << 1)
 	collectionFieldIcon               = big.NewInt(1 << 2)
@@ -5890,12 +6455,15 @@ func (e *EmailEvent) String() string {
 var (
 	emailMessageInfoFieldBccEmails                  = big.NewInt(1 << 0)
 	emailMessageInfoFieldCcEmails                   = big.NewInt(1 << 1)
-	emailMessageInfoFieldFromEmail                  = big.NewInt(1 << 2)
-	emailMessageInfoFieldMessageID                  = big.NewInt(1 << 3)
-	emailMessageInfoFieldOpens                      = big.NewInt(1 << 4)
-	emailMessageInfoFieldReplyToEmails              = big.NewInt(1 << 5)
-	emailMessageInfoFieldSenderAuthenticationStatus = big.NewInt(1 << 6)
-	emailMessageInfoFieldToEmails                   = big.NewInt(1 << 7)
+	emailMessageInfoFieldDkimFromDomainAligned      = big.NewInt(1 << 2)
+	emailMessageInfoFieldDkimStatus                 = big.NewInt(1 << 3)
+	emailMessageInfoFieldFromEmail                  = big.NewInt(1 << 4)
+	emailMessageInfoFieldMessageID                  = big.NewInt(1 << 5)
+	emailMessageInfoFieldOpens                      = big.NewInt(1 << 6)
+	emailMessageInfoFieldReplyToEmails              = big.NewInt(1 << 7)
+	emailMessageInfoFieldSenderAuthenticationStatus = big.NewInt(1 << 8)
+	emailMessageInfoFieldSpfStatus                  = big.NewInt(1 << 9)
+	emailMessageInfoFieldToEmails                   = big.NewInt(1 << 10)
 )
 
 // emailMessageInfoNullableFields maps the wire names of EmailMessageInfo's nullable fields (required or optional) to their field bits.
@@ -5912,6 +6480,13 @@ type EmailMessageInfo struct {
 	BccEmails []string `json:"bcc_emails,omitempty" url:"bcc_emails,omitempty"`
 	// The email addresses of the CC recipients of the message.
 	CcEmails []string `json:"cc_emails,omitempty" url:"cc_emails,omitempty"`
+	// Whether a valid DKIM signature came from exactly the domain in from_email.
+	// False when that was not confirmed, including signatures from a parent domain, a subdomain, or an email service.
+	DkimFromDomainAligned bool `json:"dkim_from_domain_aligned" url:"dkim_from_domain_aligned"`
+	// The DKIM result behind sender_authentication_status. One of "pass", "fail", or "unknown".
+	// "pass" means a signature validated, from any domain. "fail" means the message was signed but no signature validated.
+	// "unknown" means the message was unsigned or has no recorded result.
+	DkimStatus string `json:"dkim_status" url:"dkim_status"`
 	// The email address of the sender of the message.
 	FromEmail string `json:"from_email" url:"from_email"`
 	// The RFC 5322 Message-ID header value for this email. This is a provider-specific identifier, not the top-level Pylon message ID, and cannot be used as message_id when posting a reply or internal note.
@@ -5933,6 +6508,10 @@ type EmailMessageInfo struct {
 	// messages, senders whose domain published no SPF or DKIM records to check against, and mail the
 	// provider did not scan that has no valid DKIM signature from the From domain.
 	SenderAuthenticationStatus string `json:"sender_authentication_status" url:"sender_authentication_status"`
+	// The SPF result behind sender_authentication_status. One of "pass", "fail", or "unknown".
+	// "unknown" includes a softfail, a sender domain with no SPF record, and mail with no recorded result.
+	// "pass" does not mean the From address was authenticated.
+	SpfStatus string `json:"spf_status" url:"spf_status"`
 	// The email addresses of the recipients of the message.
 	ToEmails []string `json:"to_emails,omitempty" url:"to_emails,omitempty"`
 
@@ -5955,6 +6534,20 @@ func (e *EmailMessageInfo) GetCcEmails() []string {
 		return nil
 	}
 	return e.CcEmails
+}
+
+func (e *EmailMessageInfo) GetDkimFromDomainAligned() bool {
+	if e == nil {
+		return false
+	}
+	return e.DkimFromDomainAligned
+}
+
+func (e *EmailMessageInfo) GetDkimStatus() string {
+	if e == nil {
+		return ""
+	}
+	return e.DkimStatus
 }
 
 func (e *EmailMessageInfo) GetFromEmail() string {
@@ -5990,6 +6583,13 @@ func (e *EmailMessageInfo) GetSenderAuthenticationStatus() string {
 		return ""
 	}
 	return e.SenderAuthenticationStatus
+}
+
+func (e *EmailMessageInfo) GetSpfStatus() string {
+	if e == nil {
+		return ""
+	}
+	return e.SpfStatus
 }
 
 func (e *EmailMessageInfo) GetToEmails() []string {
@@ -6029,6 +6629,20 @@ func (e *EmailMessageInfo) SetCcEmails(ccEmails []string) {
 	e.require(emailMessageInfoFieldCcEmails)
 }
 
+// SetDkimFromDomainAligned sets the DkimFromDomainAligned field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (e *EmailMessageInfo) SetDkimFromDomainAligned(dkimFromDomainAligned bool) {
+	e.DkimFromDomainAligned = dkimFromDomainAligned
+	e.require(emailMessageInfoFieldDkimFromDomainAligned)
+}
+
+// SetDkimStatus sets the DkimStatus field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (e *EmailMessageInfo) SetDkimStatus(dkimStatus string) {
+	e.DkimStatus = dkimStatus
+	e.require(emailMessageInfoFieldDkimStatus)
+}
+
 // SetFromEmail sets the FromEmail field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (e *EmailMessageInfo) SetFromEmail(fromEmail string) {
@@ -6062,6 +6676,13 @@ func (e *EmailMessageInfo) SetReplyToEmails(replyToEmails []string) {
 func (e *EmailMessageInfo) SetSenderAuthenticationStatus(senderAuthenticationStatus string) {
 	e.SenderAuthenticationStatus = senderAuthenticationStatus
 	e.require(emailMessageInfoFieldSenderAuthenticationStatus)
+}
+
+// SetSpfStatus sets the SpfStatus field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (e *EmailMessageInfo) SetSpfStatus(spfStatus string) {
+	e.SpfStatus = spfStatus
+	e.require(emailMessageInfoFieldSpfStatus)
 }
 
 // SetToEmails sets the ToEmails field and marks it as non-optional;
@@ -6132,7 +6753,7 @@ type ErrorAPIResponseBody struct {
 	// A stable machine-readable identifier for this failure, safe to branch on
 	// instead of the message text. Omitted when the failure has no assigned code.
 	//
-	// Known values: `recipients_suppressed`, `email_bounced`, `internal_issue_reply_not_allowed`, `duplicate_object`, `invalid_authorization_header`, `invalid_api_token`, `invalid_oauth_token`, `wrong_region_token`, `organization_deactivated`, `organization_suspended`, `ip_not_allowed`, `permission_denied`, `oauth_not_permitted`, `rate_limited`, `not_found`, `method_not_allowed`, `payload_too_large`, `invalid_request_body`, `internal_error`, `invalid_webhook_credentials`, `organization_inactive`, `invalid_filter`, `invalid_user_id`, `whatsapp_send_rejected`. This list is not exhaustive.
+	// Known values: `recipients_suppressed`, `email_bounced`, `internal_issue_reply_not_allowed`, `duplicate_object`, `invalid_authorization_header`, `invalid_api_token`, `invalid_oauth_token`, `wrong_region_token`, `api_token_suspended`, `organization_deactivated`, `organization_suspended`, `ip_not_allowed`, `permission_denied`, `oauth_not_permitted`, `rate_limited`, `not_found`, `method_not_allowed`, `payload_too_large`, `invalid_request_body`, `internal_error`, `invalid_webhook_credentials`, `organization_inactive`, `invalid_filter`, `invalid_user_id`, `whatsapp_send_rejected`. This list is not exhaustive.
 	Code *string `json:"code,omitempty" url:"code,omitempty"`
 	// The list of errors.
 	Errors []string `json:"errors,omitempty" url:"errors,omitempty"`
@@ -7997,6 +8618,109 @@ func (g *GetArticlesResponseBody) String() string {
 }
 
 var (
+	getCallRecordingTranscriptResponseBodyFieldData      = big.NewInt(1 << 0)
+	getCallRecordingTranscriptResponseBodyFieldRequestID = big.NewInt(1 << 1)
+)
+
+type GetCallRecordingTranscriptResponseBody struct {
+	Data *CallRecordingTranscript `json:"data" url:"data"`
+	// The request ID for tracking.
+	RequestID string `json:"request_id" url:"request_id"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (g *GetCallRecordingTranscriptResponseBody) GetData() *CallRecordingTranscript {
+	if g == nil {
+		return nil
+	}
+	return g.Data
+}
+
+func (g *GetCallRecordingTranscriptResponseBody) GetRequestID() string {
+	if g == nil {
+		return ""
+	}
+	return g.RequestID
+}
+
+func (g *GetCallRecordingTranscriptResponseBody) GetExtraProperties() map[string]interface{} {
+	if g == nil {
+		return nil
+	}
+	return g.extraProperties
+}
+
+func (g *GetCallRecordingTranscriptResponseBody) require(field *big.Int) {
+	next := new(big.Int)
+	if g.explicitFields != nil {
+		next.Set(g.explicitFields)
+	}
+	next.Or(next, field)
+	g.explicitFields = next
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetCallRecordingTranscriptResponseBody) SetData(data *CallRecordingTranscript) {
+	g.Data = data
+	g.require(getCallRecordingTranscriptResponseBodyFieldData)
+}
+
+// SetRequestID sets the RequestID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetCallRecordingTranscriptResponseBody) SetRequestID(requestID string) {
+	g.RequestID = requestID
+	g.require(getCallRecordingTranscriptResponseBodyFieldRequestID)
+}
+
+func (g *GetCallRecordingTranscriptResponseBody) UnmarshalJSON(data []byte) error {
+	type unmarshaler GetCallRecordingTranscriptResponseBody
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*g = GetCallRecordingTranscriptResponseBody(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *g)
+	if err != nil {
+		return err
+	}
+	g.extraProperties = extraProperties
+	g.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (g *GetCallRecordingTranscriptResponseBody) MarshalJSON() ([]byte, error) {
+	type embed GetCallRecordingTranscriptResponseBody
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*g),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, g.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (g *GetCallRecordingTranscriptResponseBody) String() string {
+	if g == nil {
+		return "<nil>"
+	}
+	if len(g.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(g.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(g); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", g)
+}
+
+var (
 	getCollectionResponseBodyFieldData      = big.NewInt(1 << 0)
 	getCollectionResponseBodyFieldRequestID = big.NewInt(1 << 1)
 )
@@ -8531,15 +9255,18 @@ func (g *GetIssueMessageResponseBody) String() string {
 }
 
 var (
-	getIssueMessagesResponseBodyFieldData       = big.NewInt(1 << 0)
-	getIssueMessagesResponseBodyFieldPagination = big.NewInt(1 << 1)
-	getIssueMessagesResponseBodyFieldRequestID  = big.NewInt(1 << 2)
+	getIssueMessagesResponseBodyFieldData              = big.NewInt(1 << 0)
+	getIssueMessagesResponseBodyFieldPagination        = big.NewInt(1 << 1)
+	getIssueMessagesResponseBodyFieldPermissionLimited = big.NewInt(1 << 2)
+	getIssueMessagesResponseBodyFieldRequestID         = big.NewInt(1 << 3)
 )
 
 type GetIssueMessagesResponseBody struct {
 	// The data payload of the response.
 	Data       []*Message  `json:"data" url:"data"`
 	Pagination *Pagination `json:"pagination,omitempty" url:"pagination,omitempty"`
+	// Whether messages were left out because they are in internal threads the caller can't see.
+	PermissionLimited *bool `json:"permission_limited,omitempty" url:"permission_limited,omitempty"`
 	// The request ID for tracking.
 	RequestID string `json:"request_id" url:"request_id"`
 
@@ -8562,6 +9289,13 @@ func (g *GetIssueMessagesResponseBody) GetPagination() *Pagination {
 		return nil
 	}
 	return g.Pagination
+}
+
+func (g *GetIssueMessagesResponseBody) GetPermissionLimited() *bool {
+	if g == nil {
+		return nil
+	}
+	return g.PermissionLimited
 }
 
 func (g *GetIssueMessagesResponseBody) GetRequestID() string {
@@ -8599,6 +9333,13 @@ func (g *GetIssueMessagesResponseBody) SetData(data []*Message) {
 func (g *GetIssueMessagesResponseBody) SetPagination(pagination *Pagination) {
 	g.Pagination = pagination
 	g.require(getIssueMessagesResponseBodyFieldPagination)
+}
+
+// SetPermissionLimited sets the PermissionLimited field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetIssueMessagesResponseBody) SetPermissionLimited(permissionLimited *bool) {
+	g.PermissionLimited = permissionLimited
+	g.require(getIssueMessagesResponseBodyFieldPermissionLimited)
 }
 
 // SetRequestID sets the RequestID field and marks it as non-optional;
@@ -12406,29 +13147,30 @@ var (
 	issueFieldNumber                            = big.NewInt(1 << 40)
 	issueFieldNumberOfTouches                   = big.NewInt(1 << 41)
 	issueFieldParentIssueGroup                  = big.NewInt(1 << 42)
-	issueFieldReopened                          = big.NewInt(1 << 43)
-	issueFieldRequester                         = big.NewInt(1 << 44)
-	issueFieldResolutionAssigneeIDAtBreach      = big.NewInt(1 << 45)
-	issueFieldResolutionBreachTime              = big.NewInt(1 << 46)
-	issueFieldResolutionBreached                = big.NewInt(1 << 47)
-	issueFieldResolutionResolvingUserID         = big.NewInt(1 << 48)
-	issueFieldResolutionSeconds                 = big.NewInt(1 << 49)
-	issueFieldResolutionTime                    = big.NewInt(1 << 50)
-	issueFieldSlack                             = big.NewInt(1 << 51)
-	issueFieldSnoozedUntilTime                  = big.NewInt(1 << 52)
-	issueFieldSource                            = big.NewInt(1 << 53)
-	issueFieldState                             = big.NewInt(1 << 54)
-	issueFieldTags                              = big.NewInt(1 << 55)
-	issueFieldTeam                              = big.NewInt(1 << 56)
-	issueFieldTeamSlas                          = big.NewInt(1 << 57)
-	issueFieldTimeInStateSeconds                = big.NewInt(1 << 58)
-	issueFieldTimeInStatusSeconds               = big.NewInt(1 << 59)
-	issueFieldTitle                             = big.NewInt(1 << 60)
-	issueFieldType                              = big.NewInt(1 << 61)
-	issueFieldUpdatedAt                         = big.NewInt(1 << 62)
-	issueFieldWhatsappConversationType          = big.NewInt(0).Lsh(big.NewInt(1), 63)
-	issueFieldWorkspaceEmail                    = big.NewInt(0).Lsh(big.NewInt(1), 64)
-	issueFieldWorkspacePhoneNumber              = big.NewInt(0).Lsh(big.NewInt(1), 65)
+	issueFieldProductArea                       = big.NewInt(1 << 43)
+	issueFieldReopened                          = big.NewInt(1 << 44)
+	issueFieldRequester                         = big.NewInt(1 << 45)
+	issueFieldResolutionAssigneeIDAtBreach      = big.NewInt(1 << 46)
+	issueFieldResolutionBreachTime              = big.NewInt(1 << 47)
+	issueFieldResolutionBreached                = big.NewInt(1 << 48)
+	issueFieldResolutionResolvingUserID         = big.NewInt(1 << 49)
+	issueFieldResolutionSeconds                 = big.NewInt(1 << 50)
+	issueFieldResolutionTime                    = big.NewInt(1 << 51)
+	issueFieldSlack                             = big.NewInt(1 << 52)
+	issueFieldSnoozedUntilTime                  = big.NewInt(1 << 53)
+	issueFieldSource                            = big.NewInt(1 << 54)
+	issueFieldState                             = big.NewInt(1 << 55)
+	issueFieldTags                              = big.NewInt(1 << 56)
+	issueFieldTeam                              = big.NewInt(1 << 57)
+	issueFieldTeamSlas                          = big.NewInt(1 << 58)
+	issueFieldTimeInStateSeconds                = big.NewInt(1 << 59)
+	issueFieldTimeInStatusSeconds               = big.NewInt(1 << 60)
+	issueFieldTitle                             = big.NewInt(1 << 61)
+	issueFieldType                              = big.NewInt(1 << 62)
+	issueFieldUpdatedAt                         = big.NewInt(0).Lsh(big.NewInt(1), 63)
+	issueFieldWhatsappConversationType          = big.NewInt(0).Lsh(big.NewInt(1), 64)
+	issueFieldWorkspaceEmail                    = big.NewInt(0).Lsh(big.NewInt(1), 65)
+	issueFieldWorkspacePhoneNumber              = big.NewInt(0).Lsh(big.NewInt(1), 66)
 )
 
 // issueNullableFields maps the wire names of Issue's nullable fields (required or optional) to their field bits.
@@ -12518,8 +13260,9 @@ type Issue struct {
 	// The number of the issue.
 	Number int64 `json:"number" url:"number"`
 	// The number of times the issue has been touched.
-	NumberOfTouches  int64      `json:"number_of_touches" url:"number_of_touches"`
-	ParentIssueGroup *MiniIssue `json:"parent_issue_group,omitempty" url:"parent_issue_group,omitempty"`
+	NumberOfTouches  int64             `json:"number_of_touches" url:"number_of_touches"`
+	ParentIssueGroup *MiniIssue        `json:"parent_issue_group,omitempty" url:"parent_issue_group,omitempty"`
+	ProductArea      *IssueProductArea `json:"product_area,omitempty" url:"product_area,omitempty"`
 	// Whether the issue has ever been reopened after being resolved.
 	Reopened  bool         `json:"reopened" url:"reopened"`
 	Requester *MiniContact `json:"requester,omitempty" url:"requester,omitempty"`
@@ -12876,6 +13619,13 @@ func (i *Issue) GetParentIssueGroup() *MiniIssue {
 		return nil
 	}
 	return i.ParentIssueGroup
+}
+
+func (i *Issue) GetProductArea() *IssueProductArea {
+	if i == nil {
+		return nil
+	}
+	return i.ProductArea
 }
 
 func (i *Issue) GetReopened() bool {
@@ -13354,6 +14104,13 @@ func (i *Issue) SetNumberOfTouches(numberOfTouches int64) {
 func (i *Issue) SetParentIssueGroup(parentIssueGroup *MiniIssue) {
 	i.ParentIssueGroup = parentIssueGroup
 	i.require(issueFieldParentIssueGroup)
+}
+
+// SetProductArea sets the ProductArea field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *Issue) SetProductArea(productArea *IssueProductArea) {
+	i.ProductArea = productArea
+	i.require(issueFieldProductArea)
 }
 
 // SetReopened sets the Reopened field and marks it as non-optional;
@@ -14171,6 +14928,128 @@ func (i *IssueGroupMutationResponseBody) MarshalJSON() ([]byte, error) {
 }
 
 func (i *IssueGroupMutationResponseBody) String() string {
+	if i == nil {
+		return "<nil>"
+	}
+	if len(i.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(i.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(i); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", i)
+}
+
+var (
+	issueProductAreaFieldName = big.NewInt(1 << 0)
+	issueProductAreaFieldPath = big.NewInt(1 << 1)
+	issueProductAreaFieldSlug = big.NewInt(1 << 2)
+)
+
+// The taxonomy product area assigned to an issue. Can change when the taxonomy is edited, and may be omitted when an issue is unassigned, when the workspace does not use Taxonomy, or after a taxonomy rebuild.
+type IssueProductArea struct {
+	// The display name of the product area, such as `Form submission editing`.
+	Name string `json:"name" url:"name"`
+	// The display names of the product area and its ancestors, from top-level to most specific, such as `["Forms", "Form submission editing"]`.
+	Path []string `json:"path" url:"path"`
+	// The slug of the product area, such as `billing` or `integrations/slack`. Pass this value to the `product_area` filter on `POST /issues/search`; filtering on a parent slug also matches its subareas.
+	Slug string `json:"slug" url:"slug"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (i *IssueProductArea) GetName() string {
+	if i == nil {
+		return ""
+	}
+	return i.Name
+}
+
+func (i *IssueProductArea) GetPath() []string {
+	if i == nil {
+		return nil
+	}
+	return i.Path
+}
+
+func (i *IssueProductArea) GetSlug() string {
+	if i == nil {
+		return ""
+	}
+	return i.Slug
+}
+
+func (i *IssueProductArea) GetExtraProperties() map[string]interface{} {
+	if i == nil {
+		return nil
+	}
+	return i.extraProperties
+}
+
+func (i *IssueProductArea) require(field *big.Int) {
+	next := new(big.Int)
+	if i.explicitFields != nil {
+		next.Set(i.explicitFields)
+	}
+	next.Or(next, field)
+	i.explicitFields = next
+}
+
+// SetName sets the Name field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *IssueProductArea) SetName(name string) {
+	i.Name = name
+	i.require(issueProductAreaFieldName)
+}
+
+// SetPath sets the Path field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *IssueProductArea) SetPath(path []string) {
+	i.Path = path
+	i.require(issueProductAreaFieldPath)
+}
+
+// SetSlug sets the Slug field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *IssueProductArea) SetSlug(slug string) {
+	i.Slug = slug
+	i.require(issueProductAreaFieldSlug)
+}
+
+func (i *IssueProductArea) UnmarshalJSON(data []byte) error {
+	type unmarshaler IssueProductArea
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*i = IssueProductArea(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *i)
+	if err != nil {
+		return err
+	}
+	i.extraProperties = extraProperties
+	i.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (i *IssueProductArea) MarshalJSON() ([]byte, error) {
+	type embed IssueProductArea
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*i),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, i.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (i *IssueProductArea) String() string {
 	if i == nil {
 		return "<nil>"
 	}

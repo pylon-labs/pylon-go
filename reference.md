@@ -1852,7 +1852,7 @@ client.CallRecordings.Create(
 <dl>
 <dd>
 
-**customFields:** `[]*pylon.CustomFieldValue` — Custom fields to set on the call recording. Use slugs from GET /custom-fields?object_type=meeting. Each entry needs a slug and either value or values, not both.
+**customFields:** `[]*pylon.CustomFieldValue` — Custom fields to set on the call recording. Use slugs from GET /custom-fields?object_type=meeting. Each entry needs a slug and either value or values, not both. Recordings of the same meeting share custom fields. If more than one recording sets the same field, the latest value replaces the earlier one.
     
 </dd>
 </dl>
@@ -1947,6 +1947,16 @@ client.CallRecordings.Create(
 
 <dl>
 <dd>
+
+### List all recordings
+
+Omit `filter` to list every recording, newest first. To get the next page, send the same request with `cursor` set to `pagination.cursor`. Stop only when the response has no `pagination`: a page can have fewer rows than `limit`, or none, while more remain.
+
+### Restricted recordings
+
+Recordings your token can't fully read are either left out or returned with only `id`, `title`, and `participant_emails`. In those rows, `summary` says that access is restricted, other fields are empty, and timestamps are `0001-01-01T00:00:00Z`. Requests for their transcripts return 404. This includes recordings with no linked account, unless the token's user was on the call.
+
+### Filterable fields
 
 Filterable fields and their allowed operators:
 
@@ -2217,7 +2227,7 @@ client.CallRecordings.Update(
 <dl>
 <dd>
 
-**customFields:** `[]*pylon.CustomFieldValue` — An array of custom fields to set on the call recording. Only passed in fields will be modified.
+**customFields:** `[]*pylon.CustomFieldValue` — An array of custom fields to set on the call recording. Only passed in fields will be modified. Recordings of the same meeting share custom fields. If more than one recording sets the same field, the latest value replaces the earlier one.
     
 </dd>
 </dl>
@@ -5728,7 +5738,7 @@ Field | Values and behavior |
 `customer_portal_visible` | `true` or `false`. Issue groups always match `false`. |
 `reopened` | `true` or `false`. Set the first time an issue is reopened after being resolved; stays set and records no timestamp. |
 `parent_issue_group_id` | The ID of the issue group the issue belongs to. |
-`product_area` | A product area slug, such as `billing`. |
+`product_area` | A product area slug from `product_area.slug`, such as `billing` or `integrations/slack`. Matching a parent slug also matches its subareas. |
 `tags` | A tag name or ID. |
 `is_first_response_breach`, `is_resolution_breach` | `true` or `false`. Evaluated against the issue's stored `first_response_breach_time` / `resolution_breach_time` columns, which can differ from the SLA-record-backed `first_response_breached` / `resolution_breached` response fields when an SLA policy is applied after the issue already received a first response or resolution. |
 `ai_agent_has_been_assigned` | `true` or `false`. Matches issues an AI support agent has been assigned to. |
@@ -12797,6 +12807,69 @@ client.Accounts.NotebookBlocks.Notes.Create(
 <dd>
 
 **title:** `*string` — An optional title for the note.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+## CallRecordings Transcript
+<details><summary><code>client.CallRecordings.Transcript.Get(CallRecordingID) -> *pylon.GetCallRecordingTranscriptResponseBody</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Returns the full transcript and participants of a call recording. Requires access to the account linked to the recording, or to have been on the call; otherwise the response is 404. `messages` is empty until the transcript is available. Messages are sorted by `start_time`; messages with the same `start_time` may not be in the order they were spoken.
+
+**Rate limit:** 600 requests per minute
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &callrecordings.CallRecordingsTranscriptGetRequest{
+    CallRecordingID: "id",
+}
+client.CallRecordings.Transcript.Get(
+    context.TODO(),
+    request,
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**callRecordingID:** `string` — The ID of the call recording to fetch the transcript for.
     
 </dd>
 </dl>
